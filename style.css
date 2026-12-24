@@ -61,10 +61,11 @@ body {
   overflow: hidden;
   background: linear-gradient(
     180deg,
-    var(--snowy-blue-dark) 0%,
-    var(--snowy-blue-mid) 44%,
-    var(--snowy-blue-light) 72%,
-    #789fc2 100%
+    #030816 0%,
+    #07142b 24%,
+    #0e2447 48%,
+    #193a64 68%,
+    #456f9a 100%
   );
 }
 
@@ -75,12 +76,30 @@ body {
   pointer-events: none;
 }
 
+#starfieldCanvas,
+#auroraCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#starfieldCanvas {
+  z-index: 1;
+}
+
+#auroraCanvas {
+  z-index: 2;
+  mix-blend-mode: screen;
+}
+
 .aurora-layer {
   position: absolute;
   inset: 0 0 48% 0;
   overflow: hidden;
   pointer-events: none;
-  opacity: 0.42;
+  opacity: 0.28;
   z-index: 1;
   transition: opacity 0.9s ease, filter 0.9s ease;
 }
@@ -254,10 +273,10 @@ body {
 
 .cloud {
   position: absolute;
-  background: rgba(255, 250, 243, 0.14);
+  background: rgba(255, 250, 243, 0.08);
   border-radius: 999px;
-  filter: blur(1px);
-  z-index: 1;
+  filter: blur(1.5px);
+  z-index: 2;
 }
 
 .cloud::before,

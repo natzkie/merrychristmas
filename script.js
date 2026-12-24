@@ -9,6 +9,8 @@
 
   // -------------------- DOM REFERENCES --------------------
   const postcard = document.getElementById('postcard');
+  const starfieldCanvas = document.getElementById('starfieldCanvas');
+  const auroraCanvas = document.getElementById('auroraCanvas');
   const auroraLayer = document.getElementById('auroraLayer');
   const santaSleigh = document.getElementById('santaSleigh');
   const starsLayer = document.getElementById('starsLayer');
@@ -242,6 +244,7 @@
       onTrigger(el) {
         triggerTemporaryClass(el, 'is-wishing', 1400);
         triggerTemporaryClass(auroraLayer, 'is-bright', 6000);
+        boostAurora(6500);
         launchShootingStar();
         launchSantaFlyby();
       }
@@ -333,6 +336,8 @@
     hudLeft.classList.add('is-hidden');
     updateDiscoveryUI();
     renderStars();
+    initStarfield();
+    initAuroraCurtains();
     renderFence();
     renderStringLights();
     placeSnoopyHome(true);
@@ -342,10 +347,236 @@
     bindEvents();
   }
 
+  // -------------------- REALISTIC NIGHT SKY: MILKY WAY, STARFIELD & AURORA --------------------
+  let auroraBoostUntil = 0;
+
+  function boostAurora(durationMs = 6500) {
+    auroraBoostUntil = Math.max(auroraBoostUntil, performance.now() + durationMs);
+  }
+
+  function initStarfield() {
+    if (!starfieldCanvas) return;
+    const ctx = starfieldCanvas.getContext('2d');
+    if (!ctx) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const colors = ['#ffffff', '#dbeafe', '#fff4d2', '#e0f2fe', '#ffe4d6'];
+    let width = 0;
+    let height = 0;
+    let stars = [];
+
+    function buildStars() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      starfieldCanvas.width = width * dpr;
+      starfieldCanvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const skyHeight = height * 0.72;
+      const baseCount = width < 640 ? 185 : 310;
+      stars = [];
+
+      // Regular pinpoint + varied color-temperature sky stars
+      for (let i = 0; i < baseCount; i++) {
+        const isHero = i < 16;
+        stars.push({
+          x: Math.random() * width,
+          y: Math.pow(Math.random(), 0.85) * skyHeight,
+          r: isHero ? Math.random() * 1.1 + 1.5 : Math.random() * 1.15 + 0.35,
+          alphaBase: isHero ? 0.85 : Math.random() * 0.55 + 0.25,
+          twinkleAmp: isHero ? 0.25 : Math.random() * 0.32 + 0.08,
+          speed: Math.random() * 0.0022 + 0.0007,
+          phase: Math.random() * Math.PI * 2,
+          color: colors[i % colors.length],
+          hero: isHero
+        });
+      }
+
+      // Micro-stars clustered along a diagonal Milky Way arc
+      const bandCount = width < 640 ? 75 : 140;
+      for (let i = 0; i < bandCount; i++) {
+        const t = Math.random();
+        const bandX = t * width;
+        const bandCenterY = height * (0.44 - t * 0.34);
+        const spread = (Math.random() - 0.5) * height * 0.16;
+        stars.push({
+          x: bandX,
+          y: Math.max(4, Math.min(skyHeight, bandCenterY + spread)),
+          r: Math.random() * 0.75 + 0.25,
+          alphaBase: Math.random() * 0.42 + 0.16,
+          twinkleAmp: 0.15,
+          speed: Math.random() * 0.0018 + 0.0006,
+          phase: Math.random() * Math.PI * 2,
+          color: i % 3 === 0 ? '#dbeafe' : '#ffffff',
+          hero: false
+        });
+      }
+    }
+
+    function drawMilkyWayGlow() {
+      ctx.save();
+      ctx.translate(width * 0.5, height * 0.26);
+      ctx.rotate(-0.34);
+      const grad = ctx.createRadialGradient(0, 0, width * 0.05, 0, 0, width * 0.72);
+      grad.addColorStop(0, 'rgba(130, 175, 235, 0.13)');
+      grad.addColorStop(0.45, 'rgba(95, 140, 205, 0.06)');
+      grad.addColorStop(1, 'rgba(10, 22, 48, 0)');
+      ctx.scale(1.6, 0.38);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, width * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFrame(now) {
+      ctx.clearRect(0, 0, width, height);
+      drawMilkyWayGlow();
+
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        const twinkle = prefersReduced
+          ? 0
+          : Math.sin(now * s.speed + s.phase) * s.twinkleAmp;
+        const alpha = Math.max(0.08, Math.min(1, s.alphaBase + twinkle));
+
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Delicate 4-point diffraction spikes on bright hero stars
+        if (s.hero) {
+          const spikeLen = s.r * (3.8 + twinkle * 2.2);
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = 0.7;
+          ctx.globalAlpha = alpha * 0.55;
+          ctx.beginPath();
+          ctx.moveTo(s.x - spikeLen, s.y);
+          ctx.lineTo(s.x + spikeLen, s.y);
+          ctx.moveTo(s.x, s.y - spikeLen);
+          ctx.lineTo(s.x, s.y + spikeLen);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      if (!prefersReduced) {
+        requestAnimationFrame(drawFrame);
+      }
+    }
+
+    buildStars();
+    window.addEventListener('resize', buildStars);
+    requestAnimationFrame(drawFrame);
+  }
+
+  function initAuroraCurtains() {
+    if (!auroraCanvas) return;
+    const ctx = auroraCanvas.getContext('2d');
+    if (!ctx) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let width = 0;
+    let height = 0;
+    let boostFactor = 0;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      auroraCanvas.width = width * dpr;
+      auroraCanvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawCurtain(timeSec, cfg) {
+      const step = width < 640 ? 6 : 8;
+      const baseY = height * cfg.baseYRatio;
+      const curtainHeight = height * cfg.heightRatio;
+
+      for (let x = 0; x <= width; x += step) {
+        const nx = x / Math.max(1, width);
+        const wave =
+          Math.sin(nx * cfg.freq1 + timeSec * cfg.speed1 + cfg.phase) * cfg.amp1 +
+          Math.cos(nx * cfg.freq2 - timeSec * cfg.speed2) * cfg.amp2;
+
+        // Vertical ray shimmer varies across horizontal position and time
+        const rayShimmer =
+          0.5 +
+          0.5 *
+            Math.sin(nx * 24 + timeSec * 1.4 + cfg.phase) *
+            Math.cos(nx * 11 - timeSec * 0.85);
+
+        const edgeFade = Math.sin(nx * Math.PI); // softly fade near left/right screen edges
+        const colAlpha = Math.max(0, (cfg.alpha + boostFactor * 0.14) * (0.35 + rayShimmer * 0.65) * edgeFade);
+        if (colAlpha < 0.01) continue;
+
+        const bottomY = baseY + wave;
+        const rayH = curtainHeight * (0.72 + rayShimmer * 0.45);
+        const topY = bottomY - rayH;
+
+        const grad = ctx.createLinearGradient(x, bottomY, x, topY);
+        grad.addColorStop(0, 'rgba(64, 244, 168, 0)');
+        grad.addColorStop(0.14, `rgba(74, 247, 176, ${(colAlpha * 0.95).toFixed(3)})`);
+        grad.addColorStop(0.45, `rgba(56, 208, 224, ${(colAlpha * 0.62).toFixed(3)})`);
+        grad.addColorStop(0.78, `rgba(196, 128, 232, ${(colAlpha * 0.32).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(244, 164, 204, 0)');
+
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, topY, step + 1.5, rayH);
+      }
+    }
+
+    function tick(now) {
+      const targetBoost = now < auroraBoostUntil ? 1 : 0;
+      boostFactor += (targetBoost - boostFactor) * 0.04;
+
+      const timeSec = prefersReduced ? 1.5 : now * 0.00055 * (1 + boostFactor * 0.55);
+      ctx.clearRect(0, 0, width, height);
+
+      drawCurtain(timeSec, {
+        baseYRatio: 0.31,
+        heightRatio: 0.25,
+        freq1: 4.5,
+        freq2: 8.2,
+        speed1: 0.85,
+        speed2: 0.55,
+        amp1: 22,
+        amp2: 11,
+        phase: 0.4,
+        alpha: 0.22
+      });
+
+      drawCurtain(timeSec, {
+        baseYRatio: 0.24,
+        heightRatio: 0.2,
+        freq1: 5.6,
+        freq2: 9.8,
+        speed1: -0.65,
+        speed2: 0.72,
+        amp1: 16,
+        amp2: 9,
+        phase: 2.3,
+        alpha: 0.16
+      });
+
+      if (!prefersReduced) {
+        requestAnimationFrame(tick);
+      }
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    requestAnimationFrame(tick);
+  }
+
   // -------------------- SCENERY BUILDERS --------------------
   function renderStars() {
     const fragment = document.createDocumentFragment();
-    const starCount = window.innerWidth < 640 ? 28 : 44;
+    const starCount = window.innerWidth < 640 ? 14 : 22;
 
     for (let i = 0; i < starCount; i++) {
       const star = document.createElement('span');
@@ -816,6 +1047,7 @@
     });
     houseWindow.classList.add('is-lit');
     auroraLayer.classList.remove('is-bright');
+    auroraBoostUntil = 0;
     snowHeartsLayer.innerHTML = '';
     shootingStarsLayer.innerHTML = '';
     santaSleigh.classList.remove('is-flying');
@@ -1142,6 +1374,7 @@
       SoundFX.playChime([523.25, 659.25, 783.99, 1046.5, 1318.51], 0.06, 80);
       if (fireworksController) fireworksController.startShow(6500);
       triggerTemporaryClass(auroraLayer, 'is-bright', 7000);
+      boostAurora(7500);
       triggerTemporaryClass(document.getElementById('stringLights'), 'is-sparkling', 4000);
       launchSantaFlyby();
       spawnBurstAtElement(discoveryPill, ['🎆', '🎄', '❤️', '✨', '⭐'], 14);
