@@ -493,11 +493,12 @@
     }
 
     function drawCurtain(timeSec, cfg) {
-      const step = width < 640 ? 6 : 8;
+      const step = width < 640 ? 4 : 6;
+      const colW = step * 2.2;
       const baseY = height * cfg.baseYRatio;
       const curtainHeight = height * cfg.heightRatio;
 
-      for (let x = 0; x <= width; x += step) {
+      for (let x = -colW; x <= width + colW; x += step) {
         const nx = x / Math.max(1, width);
         const wave =
           Math.sin(nx * cfg.freq1 + timeSec * cfg.speed1 + cfg.phase) * cfg.amp1 +
@@ -510,9 +511,12 @@
             Math.sin(nx * 24 + timeSec * 1.4 + cfg.phase) *
             Math.cos(nx * 11 - timeSec * 0.85);
 
-        const edgeFade = Math.sin(nx * Math.PI); // softly fade near left/right screen edges
-        const colAlpha = Math.max(0, (cfg.alpha + boostFactor * 0.14) * (0.35 + rayShimmer * 0.65) * edgeFade);
-        if (colAlpha < 0.01) continue;
+        const edgeFade = Math.max(0, Math.sin(Math.max(0, Math.min(1, nx)) * Math.PI));
+        const colAlpha = Math.max(
+          0,
+          (cfg.alpha * 0.52 + boostFactor * 0.09) * (0.35 + rayShimmer * 0.65) * edgeFade
+        );
+        if (colAlpha < 0.008) continue;
 
         const bottomY = baseY + wave;
         const rayH = curtainHeight * (0.72 + rayShimmer * 0.45);
@@ -526,7 +530,7 @@
         grad.addColorStop(1, 'rgba(244, 164, 204, 0)');
 
         ctx.fillStyle = grad;
-        ctx.fillRect(x, topY, step + 1.5, rayH);
+        ctx.fillRect(x, topY, colW, rayH);
       }
     }
 
@@ -536,6 +540,8 @@
 
       const timeSec = prefersReduced ? 1.5 : now * 0.00055 * (1 + boostFactor * 0.55);
       ctx.clearRect(0, 0, width, height);
+      ctx.save();
+      ctx.filter = 'blur(3px)';
 
       drawCurtain(timeSec, {
         baseYRatio: 0.31,
@@ -562,6 +568,8 @@
         phase: 2.3,
         alpha: 0.16
       });
+
+      ctx.restore();
 
       if (!prefersReduced) {
         requestAnimationFrame(tick);
