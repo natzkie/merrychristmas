@@ -73,7 +73,7 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 1;
+  z-index: 5;
 }
 
 .crescent-moon {
@@ -82,11 +82,27 @@ body {
   right: clamp(14%, 22vw, 28%);
   width: clamp(46px, 5.5vw, 72px);
   height: clamp(46px, 5.5vw, 72px);
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
   border-radius: 50%;
   box-shadow: inset -14px -8px 0 0 #fff5cc;
   transform: rotate(-18deg);
   filter: drop-shadow(0 0 18px rgba(255, 238, 168, 0.72));
   animation: moonFloat 7s ease-in-out infinite;
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+.crescent-moon:hover,
+.crescent-moon:focus-visible {
+  filter: drop-shadow(0 0 28px rgba(255, 240, 170, 1));
+  outline: none;
+}
+
+.crescent-moon.is-wishing {
+  filter: drop-shadow(0 0 36px #fff8cc) brightness(1.25);
 }
 
 .moon-glow {
@@ -94,6 +110,63 @@ body {
   inset: -28px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 238, 175, 0.25) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.shooting-stars-layer {
+  position: absolute;
+  inset: 0 0 42% 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.shooting-star {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: shootAcross var(--shoot-dur, 3.2s) linear forwards;
+}
+
+.shooting-star-core {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff9db;
+  box-shadow: 0 0 14px 4px rgba(255, 224, 118, 0.95);
+  position: relative;
+}
+
+.shooting-star-core::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 68px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 230, 140, 0.85) 100%);
+}
+
+.shooting-star:hover .shooting-star-core {
+  transform: scale(1.3);
+}
+
+#fireworksCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .cloud {
@@ -363,10 +436,18 @@ body {
   left: 16%;
   width: 64%;
   height: 44%;
-  background: radial-gradient(circle at 50% 45%, #ffe699 0%, #ffbe4f 58%, #e28432 100%);
+  padding: 0;
+  background: #233349;
   border: 4px solid #6c4654;
   border-radius: 8px;
-  box-shadow: 0 0 28px rgba(255, 209, 102, 0.65);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: box-shadow 0.35s ease, background 0.35s ease;
+}
+
+.house-window.is-lit {
+  background: radial-gradient(circle at 50% 45%, #ffe699 0%, #ffbe4f 58%, #e28432 100%);
+  box-shadow: 0 0 28px rgba(255, 209, 102, 0.72);
 }
 
 .window-panes {
@@ -381,7 +462,46 @@ body {
 }
 
 .window-panes span {
+  background: linear-gradient(145deg, rgba(44, 62, 88, 0.85), rgba(26, 40, 62, 0.92));
+  transition: background 0.35s ease;
+}
+
+.house-window.is-lit .window-panes span {
   background: linear-gradient(145deg, rgba(255, 244, 196, 0.92), rgba(255, 193, 94, 0.85));
+}
+
+.window-warm-heart {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(0.95rem, 1.8vw, 1.35rem);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+
+.house-window.is-lit .window-warm-heart {
+  opacity: 0.9;
+  transform: scale(1);
+}
+
+.window-snow-beam {
+  position: absolute;
+  left: 16%;
+  bottom: -48px;
+  width: 140%;
+  height: 54px;
+  background: radial-gradient(ellipse at left top, rgba(255, 214, 112, 0.32) 0%, transparent 72%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.house-wall:has(.house-window.is-lit) .window-snow-beam {
+  opacity: 1;
 }
 
 .window-wreath {
@@ -412,18 +532,28 @@ body {
   right: 0;
   height: 22vh;
   z-index: 6;
-  cursor: pointer;
+  pointer-events: none;
 }
 
 .lights-svg {
   width: 100%;
   height: 100%;
   overflow: visible;
+  pointer-events: none;
 }
 
 .wire {
   stroke: rgba(34, 42, 58, 0.78);
   stroke-width: 2.5;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.wire-hitbox {
+  stroke: transparent;
+  stroke-width: 28;
+  pointer-events: stroke;
+  cursor: pointer;
 }
 
 .wire-back {
@@ -432,6 +562,8 @@ body {
 }
 
 .string-bulb {
+  pointer-events: auto;
+  cursor: pointer;
   transition: transform 0.25s ease, filter 0.25s ease;
   animation: bulbTwinkle var(--twinkle-dur, 2.2s) ease-in-out infinite;
   animation-delay: var(--twinkle-delay, 0s);
@@ -450,7 +582,26 @@ body {
   bottom: 0;
   height: 30vh;
   z-index: 3;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.snow-hearts-layer {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+
+.snow-heart {
+  position: fixed;
+  font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 8px rgba(244, 184, 193, 0.95));
+  z-index: 7;
+  animation: snowHeartPop 11s ease-out forwards;
 }
 
 .snow-hill {
@@ -939,6 +1090,10 @@ body {
   justify-content: center;
 }
 
+.hud-btn[hidden] {
+  display: none;
+}
+
 .hud-btn:hover,
 .music-btn:hover {
   background: rgba(255, 250, 243, 0.26);
@@ -1420,6 +1575,45 @@ body {
   100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(24deg); }
 }
 
+@keyframes shootAcross {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(22deg) scale(0.8);
+  }
+  12% {
+    opacity: 1;
+    transform: translate3d(38px, 16px, 0) rotate(22deg) scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--shoot-x, 340px), var(--shoot-y, 130px), 0) rotate(22deg) scale(0.85);
+  }
+}
+
+@keyframes snowHeartPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  10% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+  20% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  82% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -62%) scale(0.85);
+  }
+}
+
 /* ==================== RESPONSIVE BREAKPOINTS (MOBILE & TABLET) ==================== */
 @media (max-width: 900px) {
   .house-wall {
@@ -1469,6 +1663,10 @@ body {
 
   .hud-btn .btn-label {
     display: none;
+  }
+
+  .string-lights {
+    top: 6.8vh;
   }
 
   .volume-slider {
@@ -1564,6 +1762,37 @@ body {
     line-height: 1.38;
     gap: 5px;
   }
+}
+
+@media (max-width: 420px) {
+  .hud-bar {
+    gap: 4px;
+  }
+
+  .hud-left,
+  .music-pill {
+    padding: 4px 6px;
+    gap: 3px;
+  }
+
+  .hud-btn {
+    padding: 4px 7px;
+    font-size: 0.74rem;
+  }
+
+  .music-btn {
+    width: 26px;
+    height: 26px;
+  }
+
+  .volume-slider {
+    width: 34px;
+  }
+}
+
+.hud-btn.is-flurry {
+  background: rgba(112, 214, 255, 0.34);
+  box-shadow: 0 0 12px rgba(112, 214, 255, 0.55);
 }
 
 /* Short landscape phones */

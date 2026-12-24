@@ -1,6 +1,7 @@
 /* ==========================================================================
    A LITTLE CHRISTMAS FOR YOU
-   Interactive Postcard Logic, Snowfall, Audio & Scene Discoveries
+   Interactive Postcard Logic: Walking Snoopy, Snow Hearts, Shooting Stars,
+   House Window, Snow Flurry, Music-Box Chimes & Secret Fireworks Finale
    ========================================================================== */
 
 (() => {
@@ -8,10 +9,17 @@
 
   // -------------------- DOM REFERENCES --------------------
   const starsLayer = document.getElementById('starsLayer');
+  const shootingStarsLayer = document.getElementById('shootingStarsLayer');
+  const crescentMoon = document.getElementById('crescentMoon');
   const picketFence = document.getElementById('picketFence');
   const lightBulbsGroup = document.getElementById('lightBulbs');
+  const fireworksCanvas = document.getElementById('fireworksCanvas');
   const snowCanvas = document.getElementById('snowCanvas');
   const fxLayer = document.getElementById('fxLayer');
+
+  const houseWindow = document.getElementById('houseWindow');
+  const snowGround = document.getElementById('snowGround');
+  const snowHeartsLayer = document.getElementById('snowHeartsLayer');
 
   const openingScreen = document.getElementById('openingScreen');
   const mainGiftTrigger = document.getElementById('mainGiftTrigger');
@@ -19,16 +27,22 @@
 
   const greetingModal = document.getElementById('greetingModal');
   const reminderModal = document.getElementById('reminderModal');
+  const finaleModal = document.getElementById('finaleModal');
   const openReminderBtn = document.getElementById('openReminderBtn');
   const backToGreetingBtn = document.getElementById('backToGreetingBtn');
   const closeGreetingBtn = document.getElementById('closeGreetingBtn');
   const closeReminderBtn = document.getElementById('closeReminderBtn');
+  const closeFinaleBtn = document.getElementById('closeFinaleBtn');
   const exploreFromGreetingBtn = document.getElementById('exploreFromGreetingBtn');
   const exploreFromReminderBtn = document.getElementById('exploreFromReminderBtn');
+  const moreFireworksBtn = document.getElementById('moreFireworksBtn');
+  const exploreFromFinaleBtn = document.getElementById('exploreFromFinaleBtn');
 
   const hudLeft = document.getElementById('hudLeft');
   const discoveryPill = document.getElementById('discoveryPill');
   const openCardBtn = document.getElementById('openCardBtn');
+  const snowFlurryBtn = document.getElementById('snowFlurryBtn');
+  const fireworksBtn = document.getElementById('fireworksBtn');
   const replayBtn = document.getElementById('replayBtn');
 
   const sceneToast = document.getElementById('sceneToast');
@@ -57,8 +71,17 @@
   const totalDiscoverables = interactiveProps.length;
   let isGiftOpening = false;
   let hasOpenedGift = false;
+  let finaleUnlocked = false;
   let userPausedMusic = false;
   let fadeIntervalId = null;
+  let snoopyHugIndex = 0;
+  let starWishIndex = 0;
+  let shootingStarIntervalId = null;
+
+  const snowState = {
+    flurryUntil: 0,
+    flurryTimerId: null
+  };
 
   const snoopyState = {
     x: 0,
@@ -70,8 +93,38 @@
 
   const DEFAULT_HINT = {
     icon: '✨',
-    text: 'Tap the tree, gifts, snowman, lights, fireplace, or Snoopy & Woodstock!'
+    text: 'Tap anything in the yard—or tap the snow, moon, or shooting stars!'
   };
+
+  const SNOOPY_HUGS = [
+    {
+      icon: '🐾',
+      text: 'Snoopy & Woodstock send you the biggest, warmest Christmas hug! ❤️',
+      burst: ['❤️', '🐾', '✨', '💛']
+    },
+    {
+      icon: '💕',
+      text: 'Snoopy’s tail is wagging nonstop just because you’re here! 🐶',
+      burst: ['💕', '💖', '🐾', '✨']
+    },
+    {
+      icon: '🐥',
+      text: 'Woodstock chirps: "You’re doing amazing—keep shining!" ✨',
+      burst: ['🐥', '⭐', '💛', '✨']
+    },
+    {
+      icon: '☕',
+      text: 'Warm hugs, cozy cocoa, and endless reasons to smile for you! ❤️',
+      burst: ['☕', '❤️', '❄️', '✨']
+    }
+  ];
+
+  const STAR_WISHES = [
+    'Wish caught! May every little step you take bring you closer to peace. 🌠',
+    'Wish caught! Wishing you gentle nights, warm mornings, and happy smiles. ✨',
+    'Wish caught! You are appreciated and loved more than you realize. ❤️',
+    'Wish caught! May good things find you—this Christmas and every day. 🌟'
+  ];
 
   // Interactive prop responses
   const PROP_CONFIG = {
@@ -79,6 +132,7 @@
       icon: '🎄',
       text: 'You make everything brighter.',
       burst: ['✨', '⭐', '🎄', '💛'],
+      chime: [523.25, 659.25, 783.99, 1046.5],
       onTrigger(el) {
         triggerTemporaryClass(el, 'is-sparkling', 1800);
       }
@@ -87,6 +141,7 @@
       icon: '🎁',
       text: 'Surprise #1: Sending you a warm virtual hug whenever your day feels heavy.',
       burst: ['❤️', '✨', '🎁', '💛'],
+      chime: [587.33, 739.99, 880],
       onTrigger(el) {
         el.classList.add('is-opened');
         triggerTemporaryClass(el, 'is-bouncing', 700);
@@ -96,6 +151,7 @@
       icon: '🎀',
       text: 'Surprise #2: A gentle reminder that your smile lights up the whole room.',
       burst: ['🌸', '💖', '✨', '🎀'],
+      chime: [659.25, 783.99, 987.77],
       onTrigger(el) {
         el.classList.add('is-opened');
         triggerTemporaryClass(el, 'is-bouncing', 700);
@@ -105,6 +161,7 @@
       icon: '☕',
       text: 'Surprise #3: Wishing you endless cozy nights, warm cocoa, and peaceful moments.',
       burst: ['🎄', '✨', '☕', '💚'],
+      chime: [523.25, 659.25, 783.99],
       onTrigger(el) {
         el.classList.add('is-opened');
         triggerTemporaryClass(el, 'is-bouncing', 700);
@@ -114,14 +171,16 @@
       icon: '⛄',
       text: 'Frosty says: "Stay cozy, stay warm, and don’t forget to smile today!"',
       burst: ['❄️', '⛄', '✨', '💙'],
+      chime: [659.25, 880, 1046.5],
       onTrigger(el) {
         triggerTemporaryClass(el, 'is-waving', 950);
       }
     },
     snoopy: {
       icon: '🐾',
-      text: 'Snoopy & Woodstock send you the biggest, warmest Christmas hug! ❤️',
-      burst: ['❤️', '🐾', '✨', '💛'],
+      text: SNOOPY_HUGS[0].text,
+      burst: SNOOPY_HUGS[0].burst,
+      chime: [523.25, 659.25, 783.99, 987.77],
       onTrigger(el) {
         triggerTemporaryClass(el, 'is-happy', 850);
       }
@@ -130,6 +189,7 @@
       icon: '🏠',
       text: 'Snoopy’s red doghouse is decked out and glowing cozy tonight!',
       burst: ['🏠', '🎄', '✨', '❤️'],
+      chime: [523.25, 783.99, 659.25],
       onTrigger(el) {
         triggerTemporaryClass(el, 'is-sparkling', 1600);
       }
@@ -138,6 +198,7 @@
       icon: '💡',
       text: 'Twinkling bright tonight—just a little magic for someone truly special.',
       burst: ['✨', '🌟', '💫'],
+      chime: [783.99, 987.77, 1174.66],
       onTrigger(el) {
         triggerTemporaryClass(el, 'is-sparkling', 1700);
       }
@@ -146,11 +207,77 @@
       icon: '🔥',
       text: 'Warm fireplace glow and sweet hot cocoa waiting just for you.',
       burst: ['🔥', '☕', '✨', '🧡'],
+      chime: [440, 554.37, 659.25],
       onTrigger(el) {
         triggerTemporaryClass(el, 'is-stoked', 1500);
       }
+    },
+    window: {
+      icon: '🏡',
+      text: 'Cozy warm wishes glowing from inside the house!',
+      burst: ['🏡', '💛', '✨', '❤️'],
+      chime: [587.33, 739.99, 880],
+      onTrigger(el) {
+        const lit = el.classList.toggle('is-lit');
+        this.text = lit
+          ? 'Cozy warm wishes glowing from inside the house! 💛'
+          : 'Shhh... cozy sleepy lights inside. Tap again to light up! 🌙';
+      }
+    },
+    moon: {
+      icon: '🌙',
+      text: 'Look up! A Christmas shooting star—tap it to catch a wish! 🌠',
+      burst: ['🌙', '⭐', '✨'],
+      chime: [783.99, 1046.5, 1318.51],
+      onTrigger(el) {
+        triggerTemporaryClass(el, 'is-wishing', 1400);
+        launchShootingStar();
+      }
     }
   };
+
+  // -------------------- SYNTHESIZED MUSIC-BOX CHIMES (WEB AUDIO API) --------------------
+  const SoundFX = (() => {
+    let ctx = null;
+
+    function getContext() {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function playChime(notes, baseGain = 0.045, stepMs = 75) {
+      if (bgMusic.muted) return;
+      const audioCtx = getContext();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      notes.forEach((freq, idx) => {
+        const start = now + (idx * stepMs) / 1000;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, start);
+
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(baseGain, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.58);
+      });
+    }
+
+    return { playChime };
+  })();
 
   // -------------------- INITIALIZATION --------------------
   function init() {
@@ -161,6 +288,7 @@
     renderStringLights();
     placeSnoopyHome(true);
     initSnowfall();
+    initFireworks();
     setupAudio();
     bindEvents();
   }
@@ -237,7 +365,55 @@
     });
   }
 
-  // -------------------- LIGHTWEIGHT CANVAS SNOWFALL --------------------
+  // -------------------- SHOOTING STARS & WISHES --------------------
+  function startShootingStarLoop() {
+    if (shootingStarIntervalId) clearInterval(shootingStarIntervalId);
+    shootingStarIntervalId = setInterval(() => {
+      const modalOpen = !openingScreen.hidden || !greetingModal.hidden || !reminderModal.hidden || !finaleModal.hidden;
+      if (!modalOpen && shootingStarsLayer.childElementCount < 2) {
+        launchShootingStar();
+      }
+    }, 10500);
+  }
+
+  function launchShootingStar() {
+    const starBtn = document.createElement('button');
+    starBtn.type = 'button';
+    starBtn.className = 'shooting-star';
+    starBtn.setAttribute('aria-label', 'Catch the shooting star for a Christmas wish');
+
+    const startX = Math.random() * (window.innerWidth * 0.55) + window.innerWidth * 0.08;
+    const startY = Math.random() * (window.innerHeight * 0.18) + 28;
+    const travelX = Math.min(360, window.innerWidth * 0.42);
+    const travelY = Math.min(145, window.innerHeight * 0.18);
+
+    starBtn.style.left = `${startX.toFixed(1)}px`;
+    starBtn.style.top = `${startY.toFixed(1)}px`;
+    starBtn.style.setProperty('--shoot-x', `${travelX.toFixed(0)}px`);
+    starBtn.style.setProperty('--shoot-y', `${travelY.toFixed(0)}px`);
+    starBtn.style.setProperty('--shoot-dur', '3.3s');
+
+    const core = document.createElement('span');
+    core.className = 'shooting-star-core';
+    starBtn.appendChild(core);
+
+    starBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const wish = STAR_WISHES[starWishIndex % STAR_WISHES.length];
+      starWishIndex += 1;
+
+      SoundFX.playChime([783.99, 987.77, 1174.66, 1567.98], 0.055, 65);
+      spawnBurstAtPoint(event.clientX, event.clientY, ['🌠', '✨', '⭐', '💛'], 12);
+      showSnoopySpeech('🌠', wish);
+      showToast('🌠', wish);
+      starBtn.remove();
+    }, { once: true });
+
+    starBtn.addEventListener('animationend', () => starBtn.remove(), { once: true });
+    shootingStarsLayer.appendChild(starBtn);
+  }
+
+  // -------------------- LIGHTWEIGHT CANVAS SNOWFALL + FLURRY --------------------
   function initSnowfall() {
     const ctx = snowCanvas.getContext('2d');
     if (!ctx) return;
@@ -255,38 +431,43 @@
       snowCanvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const targetCount = width < 640 ? 55 : 95;
-      flakes = Array.from({ length: targetCount }, () => createFlake(true));
+      const targetCount = width < 640 ? 60 : 105;
+      flakes = Array.from({ length: targetCount }, (_, i) => createFlake(true, i >= targetCount * 0.72));
     }
 
-    function createFlake(randomY) {
+    function createFlake(randomY, isBonusFlurry) {
       return {
         x: Math.random() * width,
-        y: randomY ? Math.random() * height : -10,
-        r: Math.random() * 2.6 + 1.2,
+        y: randomY ? Math.random() * height : -12,
+        r: (Math.random() * 2.5 + 1.3) * (isBonusFlurry ? 1.45 : 1),
         speedY: Math.random() * 0.85 + 0.45,
         swayOffset: Math.random() * Math.PI * 2,
         swaySpeed: Math.random() * 0.018 + 0.008,
-        alpha: Math.random() * 0.55 + 0.35
+        alpha: Math.random() * 0.55 + 0.35,
+        bonus: isBonusFlurry
       };
     }
 
     function draw() {
       ctx.clearRect(0, 0, width, height);
+      const inFlurry = performance.now() < snowState.flurryUntil;
+      const speedMult = inFlurry ? 2.4 : 1;
 
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
-        if (!prefersReduced) {
-          f.y += f.speedY;
-          f.swayOffset += f.swaySpeed;
-          f.x += Math.sin(f.swayOffset) * 0.42;
+        if (f.bonus && !inFlurry) continue;
 
-          if (f.y > height + 8) {
-            flakes[i] = createFlake(false);
-          } else if (f.x > width + 8) {
-            f.x = -8;
-          } else if (f.x < -8) {
-            f.x = width + 8;
+        if (!prefersReduced) {
+          f.y += f.speedY * speedMult;
+          f.swayOffset += f.swaySpeed * speedMult;
+          f.x += Math.sin(f.swayOffset) * (inFlurry ? 1.05 : 0.42);
+
+          if (f.y > height + 10) {
+            flakes[i] = createFlake(false, f.bonus);
+          } else if (f.x > width + 10) {
+            f.x = -10;
+          } else if (f.x < -10) {
+            f.x = width + 10;
           }
         }
 
@@ -312,6 +493,117 @@
       }
     });
     requestAnimationFrame(draw);
+  }
+
+  function triggerSnowFlurry() {
+    snowState.flurryUntil = performance.now() + 5000;
+    snowFlurryBtn.classList.add('is-flurry');
+    SoundFX.playChime([880, 1046.5, 1318.51, 1567.98], 0.04, 65);
+    showToast('❄️', 'Magical snow flurry! Enjoy the winter wonderland!');
+    spawnBurstAtElement(snowFlurryBtn, ['❄️', '✨', '🤍'], 8);
+
+    if (snowState.flurryTimerId) clearTimeout(snowState.flurryTimerId);
+    snowState.flurryTimerId = setTimeout(() => {
+      snowFlurryBtn.classList.remove('is-flurry');
+    }, 5000);
+  }
+
+  // -------------------- GRAND FINALE FIREWORKS CANVAS --------------------
+  let fireworksController = null;
+
+  function initFireworks() {
+    const ctx = fireworksCanvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let sparks = [];
+    let isRunning = false;
+    let launchInterval = null;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      fireworksCanvas.width = width * dpr;
+      fireworksCanvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function burst(cx, cy) {
+      const colors = ['#ffd166', '#f4b8c1', '#ff6b81', '#70d6ff', '#a8e6cf', '#fffaf3'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const count = 28;
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.2 - 0.1);
+        const speed = 1.4 + Math.random() * 2.8;
+        sparks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.014 + Math.random() * 0.01,
+          radius: 1.8 + Math.random() * 1.8,
+          color
+        });
+      }
+    }
+
+    function tick() {
+      ctx.clearRect(0, 0, width, height);
+      sparks = sparks.filter((s) => s.alpha > 0.02);
+
+      for (let i = 0; i < sparks.length; i++) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.035; // gentle gravity
+        s.alpha -= s.decay;
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = Math.max(0, s.alpha);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      if (sparks.length > 0 || isRunning) {
+        requestAnimationFrame(tick);
+      }
+    }
+
+    function startShow(durationMs = 5500) {
+      if (launchInterval) clearInterval(launchInterval);
+      const wasActive = isRunning || sparks.length > 0;
+      isRunning = true;
+
+      const launchOne = () => {
+        const bx = width * (0.18 + Math.random() * 0.64);
+        const by = height * (0.14 + Math.random() * 0.26);
+        burst(bx, by);
+      };
+
+      launchOne();
+      setTimeout(launchOne, 320);
+      launchInterval = setInterval(launchOne, 720);
+
+      if (!wasActive) requestAnimationFrame(tick);
+
+      setTimeout(() => {
+        isRunning = false;
+        if (launchInterval) {
+          clearInterval(launchInterval);
+          launchInterval = null;
+        }
+      }, durationMs);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    fireworksController = { startShow };
   }
 
   // -------------------- AUDIO SYSTEM --------------------
@@ -404,6 +696,7 @@
     isGiftOpening = true;
 
     mainGiftTrigger.classList.add('is-opening');
+    SoundFX.playChime([523.25, 659.25, 783.99, 1046.5], 0.055, 85);
     spawnBurstAtElement(mainGiftTrigger, ['🎁', '✨', '❤️', '🎄', '⭐'], 14);
     startMusicGently();
 
@@ -416,6 +709,7 @@
         isGiftOpening = false;
         hudLeft.classList.remove('is-hidden');
         showModal(greetingModal);
+        startShootingStarLoop();
       }, 420);
     }, 620);
   }
@@ -423,24 +717,32 @@
   function showModal(modalEl) {
     greetingModal.hidden = modalEl !== greetingModal;
     reminderModal.hidden = modalEl !== reminderModal;
+    finaleModal.hidden = modalEl !== finaleModal;
   }
 
   function closeAllModals() {
     greetingModal.hidden = true;
     reminderModal.hidden = true;
+    finaleModal.hidden = true;
   }
 
   function replayExperience() {
     closeAllModals();
     hasOpenedGift = false;
     isGiftOpening = false;
+    finaleUnlocked = false;
+    snoopyHugIndex = 0;
 
     discoveredSet.clear();
     updateDiscoveryUI();
+    fireworksBtn.hidden = true;
 
     document.querySelectorAll('.gift-box').forEach((gift) => {
       gift.classList.remove('is-opened', 'is-bouncing');
     });
+    houseWindow.classList.add('is-lit');
+    snowHeartsLayer.innerHTML = '';
+    shootingStarsLayer.innerHTML = '';
 
     mainGiftTrigger.classList.remove('is-opening');
     hudLeft.classList.add('is-hidden');
@@ -452,7 +754,7 @@
     openingScreen.classList.remove('is-leaving');
   }
 
-  // -------------------- SNOOPY WALKING & SPEECH BUBBLE --------------------
+  // -------------------- SNOOPY WALKING, SNOW HEARTS & SPEECH BUBBLE --------------------
   function placeSnoopyHome(immediate) {
     if (!doghouse || !snoopyWalker) return;
     cancelSnoopyWalk();
@@ -498,58 +800,23 @@
     snoopyWalker.classList.remove('is-walking');
   }
 
-  function walkSnoopyTo(targetEl, onArrive) {
+  function startSnoopyWalkTo(targetX, targetY, faceCheckEl, onArrive) {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const walkerRect = snoopyWalker.getBoundingClientRect();
     const startX = snoopyState.x;
     const startY = snoopyState.y;
 
-    // Clicking Snoopy directly triggers an in-place happy hug & speech
-    if (targetEl === snoopyScene) {
-      cancelSnoopyWalk();
-      triggerTemporaryClass(snoopyScene, 'is-happy', 850);
-      onArrive();
-      return;
-    }
+    const clampedX = Math.min(Math.max(10, targetX), vw - walkerRect.width - 10);
+    const clampedY = Math.min(Math.max(vh * 0.56, targetY), vh - walkerRect.height - 50);
 
-    const rect = targetEl.getBoundingClientRect();
-    let targetX;
-    let targetY;
-
-    if (targetEl.dataset.prop === 'lights') {
-      // Walk to the middle of the snowy backyard to admire the string lights above
-      targetX = vw * 0.5 - walkerRect.width * 0.5;
-      targetY = vh * 0.86 - walkerRect.height;
-    } else {
-      const targetCenter = rect.left + rect.width / 2;
-      const walkerCenter = startX + walkerRect.width / 2;
-      const gap = Math.min(10, vw * 0.015);
-
-      // Stand on the side with more room, or the side Snoopy approaches from
-      const placeLeft =
-        rect.right > vw * 0.72 ||
-        (rect.left > vw * 0.28 && walkerCenter < targetCenter);
-
-      targetX = placeLeft
-        ? rect.left - walkerRect.width - gap
-        : rect.right + gap;
-
-      // Align Snoopy's feet with the object's snowy baseline
-      targetY = rect.bottom - walkerRect.height + 2;
-    }
-
-    targetX = Math.min(Math.max(10, targetX), vw - walkerRect.width - 10);
-    targetY = Math.min(Math.max(vh * 0.56, targetY), vh - walkerRect.height - 50);
-
-    const dx = targetX - startX;
-    const dy = targetY - startY;
+    const dx = clampedX - startX;
+    const dy = clampedY - startY;
     const dist = Math.hypot(dx, dy);
 
-    // If Snoopy is already right next to the object, arrive immediately
-    if (dist < 24) {
+    if (dist < 22) {
       cancelSnoopyWalk();
-      faceTarget(targetEl, targetX, walkerRect.width);
+      if (faceCheckEl) faceTarget(faceCheckEl, clampedX, walkerRect.width);
       triggerTemporaryClass(snoopyScene, 'is-happy', 750);
       onArrive();
       return;
@@ -558,15 +825,12 @@
     cancelSnoopyWalk();
     hideSnoopySpeech();
     snoopyState.hasMoved = true;
-
-    // Face walking direction
     snoopySprite.classList.toggle('is-facing-left', dx < -4);
 
     const durationMs = Math.round(Math.min(1050, Math.max(420, dist * 2.1)));
     snoopyWalker.classList.add('is-walking');
-    moveSnoopyToCoords(targetX, targetY, durationMs);
+    moveSnoopyToCoords(clampedX, clampedY, durationMs);
 
-    // Drop tiny fading pawprints on the snow along the walk
     const walkStart = performance.now();
     snoopyState.footprintTimerId = setInterval(() => {
       const progress = Math.min(1, (performance.now() - walkStart) / durationMs);
@@ -582,14 +846,93 @@
     snoopyState.walkTimerId = setTimeout(() => {
       snoopyState.walkTimerId = null;
       cancelSnoopyWalk();
-      faceTarget(targetEl, targetX, walkerRect.width);
+      if (faceCheckEl) faceTarget(faceCheckEl, clampedX, walkerRect.width);
       triggerTemporaryClass(snoopyScene, 'is-happy', 750);
       onArrive();
     }, durationMs);
   }
 
+  function walkSnoopyToProp(targetEl, onArrive) {
+    if (targetEl === snoopyScene) {
+      cancelSnoopyWalk();
+      triggerTemporaryClass(snoopyScene, 'is-happy', 850);
+      onArrive();
+      return;
+    }
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const walkerRect = snoopyWalker.getBoundingClientRect();
+    const rect = targetEl.getBoundingClientRect();
+    const propKey = targetEl.dataset.prop;
+
+    let targetX;
+    let targetY;
+
+    if (propKey === 'lights' || propKey === 'moon') {
+      targetX = propKey === 'moon'
+        ? rect.left - walkerRect.width * 0.5
+        : vw * 0.5 - walkerRect.width * 0.5;
+      targetY = vh * 0.86 - walkerRect.height;
+    } else if (propKey === 'window') {
+      targetX = rect.right + 14;
+      targetY = vh * 0.78 - walkerRect.height;
+    } else if (propKey.startsWith('gift-')) {
+      // Stand beside the entire gifts cluster so sibling gift boxes remain easy to tap
+      const clusterRect = targetEl.parentElement.getBoundingClientRect();
+      targetX = clusterRect.right + 8;
+      targetY = clusterRect.bottom - walkerRect.height + 2;
+    } else {
+      const targetCenter = rect.left + rect.width / 2;
+      const walkerCenter = snoopyState.x + walkerRect.width / 2;
+      const gap = Math.min(10, vw * 0.015);
+      const placeLeft =
+        rect.right > vw * 0.72 ||
+        (rect.left > vw * 0.28 && walkerCenter < targetCenter);
+
+      targetX = placeLeft ? rect.left - walkerRect.width - gap : rect.right + gap;
+      targetY = rect.bottom - walkerRect.height + 2;
+    }
+
+    const faceEl = propKey === 'lights' || propKey === 'moon' ? null : targetEl;
+    startSnoopyWalkTo(targetX, targetY, faceEl, onArrive);
+  }
+
+  function handleSnowTap(event) {
+    if (!hasOpenedGift) return;
+    const snowRect = snowGround.getBoundingClientRect();
+    const tapX = event.clientX;
+    const tapY = Math.max(snowRect.top + 26, Math.min(event.clientY, window.innerHeight - 54));
+    const walkerRect = snoopyWalker.getBoundingClientRect();
+
+    const targetX = tapX - walkerRect.width * 0.5;
+    const targetY = tapY - walkerRect.height * 0.86;
+
+    startSnoopyWalkTo(targetX, targetY, null, () => {
+      stampSnowHeart(tapX, tapY);
+      SoundFX.playChime([659.25, 880], 0.04, 70);
+      spawnBurstAtPoint(tapX, tapY, ['🤍', '💖', '❄️', '✨'], 6);
+      showSnoopySpeech('🤍', 'Left a glowing little snow heart right here for you!');
+      showToast('🤍', 'Tap anywhere on the snow to leave more glowing hearts!');
+    });
+  }
+
+  function stampSnowHeart(x, y) {
+    const heart = document.createElement('span');
+    heart.className = 'snow-heart';
+    heart.textContent = Math.random() > 0.45 ? '🤍' : '🩷';
+    heart.style.left = `${x.toFixed(1)}px`;
+    heart.style.top = `${y.toFixed(1)}px`;
+    snowHeartsLayer.appendChild(heart);
+
+    // Keep DOM lightweight if the user stamps lots of hearts
+    if (snowHeartsLayer.childElementCount > 14) {
+      snowHeartsLayer.firstElementChild.remove();
+    }
+    heart.addEventListener('animationend', () => heart.remove(), { once: true });
+  }
+
   function faceTarget(targetEl, snoopyX, walkerWidth) {
-    if (targetEl.dataset.prop === 'lights') return;
     const rect = targetEl.getBoundingClientRect();
     const targetCenter = rect.left + rect.width / 2;
     const snoopyCenter = snoopyX + walkerWidth / 2;
@@ -637,34 +980,67 @@
     snoopySpeech.style.setProperty('--bubble-shift', `${shift.toFixed(1)}px`);
   }
 
-  // -------------------- SCENE INTERACTIONS & FX --------------------
+  // -------------------- SCENE INTERACTIONS & FINALE --------------------
   function handlePropActivation(el) {
     const propKey = el.dataset.prop;
     const config = PROP_CONFIG[propKey];
     if (!config) return;
 
-    walkSnoopyTo(el, () => {
-      if (typeof config.onTrigger === 'function') {
-        config.onTrigger(el);
+    walkSnoopyToProp(el, () => {
+      let displayIcon = config.icon;
+      let displayText = config.text;
+      let displayBurst = config.burst;
+
+      if (propKey === 'snoopy') {
+        const hug = SNOOPY_HUGS[snoopyHugIndex % SNOOPY_HUGS.length];
+        snoopyHugIndex += 1;
+        displayIcon = hug.icon;
+        displayText = hug.text;
+        displayBurst = hug.burst;
       }
 
-      spawnBurstAtElement(el, config.burst, 8);
-      showSnoopySpeech(config.icon, config.text);
-      showToast(config.icon, config.text);
+      if (typeof config.onTrigger === 'function') {
+        config.onTrigger(el);
+        if (propKey === 'window') {
+          displayText = config.text;
+        }
+      }
+
+      if (config.chime) {
+        SoundFX.playChime(config.chime, 0.045, 70);
+      }
+
+      spawnBurstAtElement(el, displayBurst, 8);
+      showSnoopySpeech(displayIcon, displayText);
+      showToast(displayIcon, displayText);
 
       const newlyFound = !discoveredSet.has(propKey);
       if (newlyFound) {
         discoveredSet.add(propKey);
         updateDiscoveryUI();
 
-        if (discoveredSet.size === totalDiscoverables) {
-          setTimeout(() => {
-            showToast('🎉', 'You found every Christmas surprise! Wishing you the warmest holiday! ❤️');
-            spawnBurstAtElement(discoveryPill, ['🎄', '❤️', '✨', '⭐', '🎁'], 12);
-          }, 1600);
+        if (discoveredSet.size === totalDiscoverables && !finaleUnlocked) {
+          triggerGrandFinale();
         }
       }
     });
+  }
+
+  function triggerGrandFinale() {
+    finaleUnlocked = true;
+    fireworksBtn.hidden = false;
+
+    setTimeout(() => {
+      SoundFX.playChime([523.25, 659.25, 783.99, 1046.5, 1318.51], 0.06, 80);
+      if (fireworksController) fireworksController.startShow(6500);
+      triggerTemporaryClass(document.getElementById('stringLights'), 'is-sparkling', 4000);
+      spawnBurstAtElement(discoveryPill, ['🎆', '🎄', '❤️', '✨', '⭐'], 14);
+      showToast('🎆', '100% Discovered! Look at the Christmas fireworks!');
+
+      setTimeout(() => {
+        showModal(finaleModal);
+      }, 1700);
+    }, 900);
   }
 
   function updateDiscoveryUI() {
@@ -675,7 +1051,7 @@
     toastIcon.textContent = icon;
     toastText.textContent = text;
     sceneToast.classList.remove('is-popping');
-    void sceneToast.offsetWidth; // Restart pop animation cleanly
+    void sceneToast.offsetWidth;
     sceneToast.classList.add('is-popping');
   }
 
@@ -688,16 +1064,17 @@
 
   function spawnBurstAtElement(el, symbols, count) {
     const rect = el.getBoundingClientRect();
-    const originX = rect.left + rect.width / 2;
-    const originY = rect.top + rect.height / 2;
+    spawnBurstAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, symbols, count);
+  }
 
+  function spawnBurstAtPoint(originX, originY, symbols, count) {
     for (let i = 0; i < count; i++) {
       const particle = document.createElement('span');
       particle.className = 'burst-particle';
       particle.textContent = symbols[i % symbols.length];
 
       const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.5 - 0.25);
-      const distance = 36 + Math.random() * 58;
+      const distance = 34 + Math.random() * 54;
       const tx = Math.cos(angle) * distance;
       const ty = Math.sin(angle) * distance - 18;
 
@@ -717,6 +1094,7 @@
     mainGiftTrigger.addEventListener('click', openMainGift);
 
     openReminderBtn.addEventListener('click', () => {
+      SoundFX.playChime([587.33, 739.99, 880], 0.04, 70);
       spawnBurstAtElement(openReminderBtn, ['💌', '❤️', '✨'], 8);
       showModal(reminderModal);
     });
@@ -724,21 +1102,39 @@
     backToGreetingBtn.addEventListener('click', () => showModal(greetingModal));
     closeGreetingBtn.addEventListener('click', closeAllModals);
     closeReminderBtn.addEventListener('click', closeAllModals);
+    closeFinaleBtn.addEventListener('click', closeAllModals);
     exploreFromGreetingBtn.addEventListener('click', closeAllModals);
     exploreFromReminderBtn.addEventListener('click', closeAllModals);
+    exploreFromFinaleBtn.addEventListener('click', closeAllModals);
 
-    // Click backdrop to return to the scene
-    [greetingModal, reminderModal].forEach((modal) => {
+    moreFireworksBtn.addEventListener('click', () => {
+      closeAllModals();
+      SoundFX.playChime([523.25, 659.25, 783.99, 1046.5], 0.055, 75);
+      if (fireworksController) fireworksController.startShow(5500);
+    });
+
+    [greetingModal, reminderModal, finaleModal].forEach((modal) => {
       modal.addEventListener('click', (event) => {
         if (event.target === modal) closeAllModals();
       });
     });
 
     openCardBtn.addEventListener('click', () => showModal(greetingModal));
+    snowFlurryBtn.addEventListener('click', triggerSnowFlurry);
+    fireworksBtn.addEventListener('click', () => {
+      SoundFX.playChime([523.25, 659.25, 783.99, 1046.5], 0.055, 75);
+      if (fireworksController) fireworksController.startShow(5500);
+      showToast('🎆', 'Merry Christmas! Look at the fireworks in the night sky!');
+    });
     replayBtn.addEventListener('click', replayExperience);
 
+    snowGround.addEventListener('click', handleSnowTap);
+
     interactiveProps.forEach((propEl) => {
-      propEl.addEventListener('click', () => handlePropActivation(propEl));
+      propEl.addEventListener('click', (event) => {
+        event.stopPropagation();
+        handlePropActivation(propEl);
+      });
       propEl.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
@@ -754,12 +1150,14 @@
     bgMusic.addEventListener('pause', syncAudioUI);
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && (!greetingModal.hidden || !reminderModal.hidden)) {
+      if (
+        event.key === 'Escape' &&
+        (!greetingModal.hidden || !reminderModal.hidden || !finaleModal.hidden)
+      ) {
         closeAllModals();
       }
     });
   }
 
-  // Start experience
   init();
 })();

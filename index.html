@@ -14,15 +14,25 @@
   <main class="postcard" id="postcard" aria-label="Interactive Christmas Greeting Postcard">
 
     <!-- ==================== 1. SKY & ATMOSPHERE ==================== -->
-    <div class="sky-layer" aria-hidden="true">
-      <div class="crescent-moon">
+    <div class="sky-layer">
+      <button
+        type="button"
+        class="crescent-moon interactive-prop"
+        id="crescentMoon"
+        aria-label="Crescent Moon - click to make a shooting star"
+        data-prop="moon"
+      >
         <div class="moon-glow"></div>
-      </div>
-      <div class="cloud cloud-1"></div>
-      <div class="cloud cloud-2"></div>
-      <div class="cloud cloud-3"></div>
-      <div class="stars-layer" id="starsLayer"></div>
+      </button>
+      <div class="cloud cloud-1" aria-hidden="true"></div>
+      <div class="cloud cloud-2" aria-hidden="true"></div>
+      <div class="cloud cloud-3" aria-hidden="true"></div>
+      <div class="stars-layer" id="starsLayer" aria-hidden="true"></div>
+      <div class="shooting-stars-layer" id="shootingStarsLayer"></div>
     </div>
+
+    <!-- Grand Finale Fireworks Canvas -->
+    <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
 
     <!-- Lightweight 60fps snowfall canvas -->
     <canvas id="snowCanvas" aria-hidden="true"></canvas>
@@ -48,17 +58,25 @@
     </div>
 
     <!-- ==================== 3. LEFT COZY HOUSE WALL ==================== -->
-    <aside class="house-wall" aria-hidden="true">
-      <div class="roof-trim"></div>
-      <div class="house-window" id="houseWindow">
-        <div class="window-panes">
+    <aside class="house-wall">
+      <div class="roof-trim" aria-hidden="true"></div>
+      <button
+        type="button"
+        class="house-window interactive-prop is-lit"
+        id="houseWindow"
+        aria-label="Cozy house window - click to toggle warm light and see a surprise"
+        data-prop="window"
+      >
+        <div class="window-panes" aria-hidden="true">
           <span></span><span></span><span></span><span></span>
         </div>
+        <div class="window-warm-heart" aria-hidden="true">❤️</div>
         <!-- Christmas Wreath -->
-        <div class="window-wreath">
+        <div class="window-wreath" aria-hidden="true">
           <div class="wreath-bow"></div>
         </div>
-      </div>
+      </button>
+      <div class="window-snow-beam" id="windowSnowBeam" aria-hidden="true"></div>
     </aside>
 
     <!-- ==================== 4. STRING LIGHTS ==================== -->
@@ -70,7 +88,9 @@
       aria-label="Twinkling Christmas string lights - click to sparkle"
       data-prop="lights"
     >
-      <svg class="lights-svg" viewBox="0 0 1200 180" preserveAspectRatio="none">
+      <svg class="lights-svg" viewBox="0 0 1200 180" preserveAspectRatio="xMidYMin meet">
+        <path class="wire-hitbox" d="M 110,45 Q 350,135 610,65 Q 890,140 1130,38" fill="none" />
+        <path class="wire-hitbox" d="M 180,75 Q 520,160 980,82" fill="none" />
         <path class="wire" d="M 110,45 Q 350,135 610,65 Q 890,140 1130,38" fill="none" />
         <path class="wire wire-back" d="M 180,75 Q 520,160 980,82" fill="none" />
         <g id="lightBulbs"></g>
@@ -78,10 +98,11 @@
     </div>
 
     <!-- ==================== 5. SNOWY GROUND ==================== -->
-    <div class="snow-ground" aria-hidden="true">
-      <div class="snow-hill snow-hill-back"></div>
-      <div class="snow-hill snow-hill-front"></div>
-      <div class="fire-snow-glow"></div>
+    <div class="snow-ground" id="snowGround" title="Tap anywhere on the snow for Snoopy to leave a snow heart!">
+      <div class="snow-hill snow-hill-back" aria-hidden="true"></div>
+      <div class="snow-hill snow-hill-front" aria-hidden="true"></div>
+      <div class="fire-snow-glow" aria-hidden="true"></div>
+      <div class="snow-hearts-layer" id="snowHeartsLayer" aria-hidden="true"></div>
     </div>
 
     <!-- ==================== 6. INTERACTIVE SCENE OBJECTS ==================== -->
@@ -455,6 +476,12 @@
         <button type="button" class="hud-btn" id="openCardBtn" title="Read Christmas Card">
           💌 <span class="btn-label">Card</span>
         </button>
+        <button type="button" class="hud-btn" id="snowFlurryBtn" title="Trigger a magical snow flurry">
+          ❄️ <span class="btn-label">Snow</span>
+        </button>
+        <button type="button" class="hud-btn" id="fireworksBtn" title="Launch Christmas Fireworks" hidden>
+          🎆 <span class="btn-label">Finale</span>
+        </button>
         <button type="button" class="hud-btn" id="replayBtn" title="Replay Opening Surprise">
           ↻ <span class="btn-label">Replay</span>
         </button>
@@ -592,6 +619,34 @@
           </button>
           <button type="button" class="primary-letter-btn" id="exploreFromReminderBtn">
             Explore Scene ✨
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <!-- ==================== 12. SECRET GRAND FINALE CARD ==================== -->
+    <div class="overlay modal-overlay" id="finaleModal" role="dialog" aria-modal="true" aria-labelledby="finaleTitle" hidden>
+      <article class="letter-card finale-card">
+        <button type="button" class="card-close-btn" id="closeFinaleBtn" aria-label="Close finale card">✕</button>
+        <div class="card-ribbon">🎆 ✨ ❤️ ✨ 🎆</div>
+        <h2 class="card-heading" id="finaleTitle">You Found Every Surprise!</h2>
+        <div class="card-body">
+          <p>
+            Every twinkling light, falling star, and little snow heart in this yard is here to
+            remind you of one thing:
+          </p>
+          <p class="emphasis-line">
+            No matter what kind of day you're having, someone out here is quietly cheering for you
+            and so proud of you.
+          </p>
+          <p class="card-signoff">Merry Christmas, my favorite person. ❤️✨</p>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="primary-letter-btn" id="moreFireworksBtn">
+            Launch More Fireworks 🎆
+          </button>
+          <button type="button" class="secondary-letter-btn" id="exploreFromFinaleBtn">
+            Keep Exploring 🎄
           </button>
         </div>
       </article>
