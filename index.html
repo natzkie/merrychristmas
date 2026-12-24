@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>A Little Christmas For You 🎄❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lora:ital,wght@0,500;0,600;1,500&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Main full-viewport interactive Christmas postcard (zero scroll) -->
+  <main class="postcard" id="postcard" aria-label="Interactive Christmas Greeting Postcard">
+
+    <!-- ==================== 1. SKY & ATMOSPHERE ==================== -->
+    <div class="sky-layer" aria-hidden="true">
+      <div class="crescent-moon">
+        <div class="moon-glow"></div>
+      </div>
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+      <div class="cloud cloud-3"></div>
+      <div class="stars-layer" id="starsLayer"></div>
+    </div>
+
+    <!-- Lightweight 60fps snowfall canvas -->
+    <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+    <!-- Sparkle / heart burst particle container -->
+    <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+    <!-- ==================== 2. DISTANT BACKYARD HORIZON ==================== -->
+    <div class="horizon-layer" aria-hidden="true">
+      <div class="distant-pines">
+        <span class="pine pine-1"></span>
+        <span class="pine pine-2"></span>
+        <span class="pine pine-3"></span>
+        <span class="pine pine-4"></span>
+        <span class="pine pine-5"></span>
+      </div>
+      <div class="distant-roofs">
+        <div class="mini-house mini-house-left"></div>
+        <div class="mini-house mini-house-right"></div>
+      </div>
+      <!-- Pastel pink picket fence with snow caps -->
+      <div class="picket-fence" id="picketFence"></div>
+    </div>
+
+    <!-- ==================== 3. LEFT COZY HOUSE WALL ==================== -->
+    <aside class="house-wall" aria-hidden="true">
+      <div class="roof-trim"></div>
+      <div class="house-window" id="houseWindow">
+        <div class="window-panes">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <!-- Christmas Wreath -->
+        <div class="window-wreath">
+          <div class="wreath-bow"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== 4. STRING LIGHTS ==================== -->
+    <div
+      class="string-lights interactive-prop"
+      id="stringLights"
+      role="button"
+      tabindex="0"
+      aria-label="Twinkling Christmas string lights - click to sparkle"
+      data-prop="lights"
+    >
+      <svg class="lights-svg" viewBox="0 0 1200 180" preserveAspectRatio="none">
+        <path class="wire" d="M 110,45 Q 350,135 610,65 Q 890,140 1130,38" fill="none" />
+        <path class="wire wire-back" d="M 180,75 Q 520,160 980,82" fill="none" />
+        <g id="lightBulbs"></g>
+      </svg>
+    </div>
+
+    <!-- ==================== 5. SNOWY GROUND ==================== -->
+    <div class="snow-ground" aria-hidden="true">
+      <div class="snow-hill snow-hill-back"></div>
+      <div class="snow-hill snow-hill-front"></div>
+      <div class="fire-snow-glow"></div>
+    </div>
+
+    <!-- ==================== 6. INTERACTIVE SCENE OBJECTS ==================== -->
+    <section class="scene-stage" aria-label="Interactive Christmas Backyard">
+
+      <!-- CHRISTMAS TREE -->
+      <button
+        type="button"
+        class="scene-item tree-wrap interactive-prop"
+        id="christmasTree"
+        aria-label="Decorated Christmas Tree - click to make the lights sparkle"
+        data-prop="tree"
+      >
+        <div class="tree-aura"></div>
+        <svg class="tree-svg" viewBox="0 0 260 330" xmlns="http://www.w3.org/2000/svg">
+          <!-- Shadow -->
+          <ellipse cx="130" cy="312" rx="85" ry="12" fill="rgba(22, 50, 79, 0.22)" />
+          <!-- Trunk -->
+          <rect x="112" y="274" width="36" height="38" rx="6" fill="#6b3e26" />
+          <rect x="118" y="274" width="10" height="36" rx="4" fill="#824d31" />
+          <!-- Layered pine boughs -->
+          <path d="M130 142 L34 282 Q130 296 226 282 Z" fill="#184d30" />
+          <path d="M130 142 L44 276 Q130 290 216 276 Z" fill="#1f5c3a" />
+          <path d="M130 98 L48 225 Q130 239 212 225 Z" fill="#1d5938" />
+          <path d="M130 98 L58 219 Q130 232 202 219 Z" fill="#256d45" />
+          <path d="M130 56 L68 166 Q130 179 192 166 Z" fill="#226640" />
+          <path d="M130 56 L78 160 Q130 172 182 160 Z" fill="#2e7d4f" />
+          <path d="M130 28 L92 108 Q130 118 168 108 Z" fill="#328a58" />
+          <!-- Snow tips on boughs -->
+          <path d="M88 105 Q102 114 114 106 Q130 117 146 107 Q158 114 170 106" fill="none" stroke="#eef6ff" stroke-width="4" stroke-linecap="round" opacity="0.82" />
+          <path d="M62 163 Q88 175 112 166 Q134 177 158 167 Q178 174 196 164" fill="none" stroke="#eef6ff" stroke-width="4.5" stroke-linecap="round" opacity="0.8" />
+          <path d="M46 222 Q82 236 114 226 Q142 237 174 226 Q196 232 214 222" fill="none" stroke="#eef6ff" stroke-width="5" stroke-linecap="round" opacity="0.78" />
+          <!-- Garland -->
+          <path d="M98 118 Q132 138 164 116" fill="none" stroke="#ffd166" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" />
+          <path d="M74 174 Q130 202 188 172" fill="none" stroke="#ffd166" stroke-width="3.2" stroke-dasharray="2 8" stroke-linecap="round" />
+          <path d="M52 236 Q130 268 208 234" fill="none" stroke="#ffd166" stroke-width="3.5" stroke-dasharray="2 9" stroke-linecap="round" />
+          <!-- Ornaments -->
+          <circle cx="115" cy="100" r="6" fill="#e84a5f" />
+          <circle cx="145" cy="112" r="5.5" fill="#ffd166" />
+          <circle cx="96" cy="148" r="6.5" fill="#f4b8c1" />
+          <circle cx="132" cy="154" r="7" fill="#d63846" />
+          <circle cx="164" cy="146" r="6" fill="#70c1ff" />
+          <circle cx="78" cy="202" r="7" fill="#ffd166" />
+          <circle cx="116" cy="208" r="7.5" fill="#e84a5f" />
+          <circle cx="152" cy="198" r="6.5" fill="#f4b8c1" />
+          <circle cx="182" cy="206" r="6.5" fill="#ffd166" />
+          <circle cx="64" cy="256" r="7.5" fill="#70c1ff" />
+          <circle cx="102" cy="264" r="8" fill="#ffd166" />
+          <circle cx="142" cy="258" r="8" fill="#d63846" />
+          <circle cx="184" cy="262" r="7.5" fill="#f4b8c1" />
+          <!-- Twinkling tree fairy lights -->
+          <g class="tree-lights">
+            <circle class="t-bulb b1" cx="128" cy="84" r="4.5" fill="#ffd166" />
+            <circle class="t-bulb b2" cx="104" cy="130" r="4.5" fill="#ff6b81" />
+            <circle class="t-bulb b3" cx="150" cy="134" r="4.5" fill="#70d6ff" />
+            <circle class="t-bulb b4" cx="84" cy="182" r="4.8" fill="#a8e6cf" />
+            <circle class="t-bulb b5" cx="128" cy="186" r="4.8" fill="#ffd166" />
+            <circle class="t-bulb b6" cx="170" cy="182" r="4.8" fill="#ff9eb5" />
+            <circle class="t-bulb b7" cx="76" cy="238" r="5" fill="#ff6b81" />
+            <circle class="t-bulb b8" cx="124" cy="242" r="5" fill="#70d6ff" />
+            <circle class="t-bulb b9" cx="166" cy="240" r="5" fill="#ffd166" />
+            <circle class="t-bulb b10" cx="198" cy="248" r="4.8" fill="#a8e6cf" />
+          </g>
+          <!-- Glowing Star Topper -->
+          <g class="tree-star">
+            <polygon points="130,6 136,21 152,22 140,32 144,48 130,39 116,48 120,32 108,22 124,21" fill="#ffd166" stroke="#fff4c4" stroke-width="1.5" stroke-linejoin="round" />
+          </g>
+        </svg>
+        <span class="prop-hint">Tree</span>
+      </button>
+
+      <!-- GIFT BOXES UNDER/NEAR THE TREE -->
+      <div class="gifts-cluster" aria-label="Christmas Gift Boxes">
+        <button
+          type="button"
+          class="scene-item gift-box gift-red interactive-prop"
+          id="giftRed"
+          aria-label="Red and Gold Gift Box - click to open a surprise message"
+          data-prop="gift-red"
+        >
+          <svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="45" cy="82" rx="34" ry="6" fill="rgba(22,50,79,0.2)" />
+            <g class="gift-body">
+              <rect x="14" y="34" width="62" height="46" rx="6" fill="#d63846" />
+              <rect x="40" y="34" width="10" height="46" fill="#ffd166" />
+            </g>
+            <g class="gift-lid">
+              <rect x="10" y="22" width="70" height="15" rx="5" fill="#e84a5f" />
+              <rect x="40" y="22" width="10" height="15" fill="#ffe08a" />
+              <path d="M45 22 C33 8, 19 14, 29 22 Z" fill="#ffd166" />
+              <path d="M45 22 C57 8, 71 14, 61 22 Z" fill="#ffd166" />
+              <circle cx="45" cy="21" r="4.5" fill="#ffb703" />
+            </g>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="scene-item gift-box gift-pink interactive-prop"
+          id="giftPink"
+          aria-label="Pastel Pink Gift Box - click to open a surprise message"
+          data-prop="gift-pink"
+        >
+          <svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="45" cy="82" rx="30" ry="5.5" fill="rgba(22,50,79,0.2)" />
+            <g class="gift-body">
+              <rect x="17" y="36" width="56" height="44" rx="6" fill="#f4b8c1" />
+              <rect x="40" y="36" width="10" height="44" fill="#d63846" />
+            </g>
+            <g class="gift-lid">
+              <rect x="13" y="24" width="64" height="14" rx="5" fill="#f9cdd4" />
+              <rect x="40" y="24" width="10" height="14" fill="#e84a5f" />
+              <path d="M45 24 C34 10, 21 16, 31 24 Z" fill="#e84a5f" />
+              <path d="M45 24 C56 10, 69 16, 59 24 Z" fill="#e84a5f" />
+              <circle cx="45" cy="23" r="4" fill="#d63846" />
+            </g>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="scene-item gift-box gift-green interactive-prop"
+          id="giftGreen"
+          aria-label="Forest Green Gift Box - click to open a surprise message"
+          data-prop="gift-green"
+        >
+          <svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="45" cy="82" rx="30" ry="5.5" fill="rgba(22,50,79,0.2)" />
+            <g class="gift-body">
+              <rect x="18" y="38" width="54" height="42" rx="6" fill="#2e7d4f" />
+              <rect x="40" y="38" width="10" height="42" fill="#fffaf3" />
+            </g>
+            <g class="gift-lid">
+              <rect x="14" y="26" width="62" height="14" rx="5" fill="#3a9460" />
+              <rect x="40" y="26" width="10" height="14" fill="#fffaf3" />
+              <path d="M45 26 C34 12, 22 18, 32 26 Z" fill="#ffd166" />
+              <path d="M45 26 C56 12, 68 18, 58 26 Z" fill="#ffd166" />
+              <circle cx="45" cy="25" r="4" fill="#ffb703" />
+            </g>
+          </svg>
+        </button>
+      </div>
+
+      <!-- SNOWMAN -->
+      <button
+        type="button"
+        class="scene-item snowman-wrap interactive-prop"
+        id="snowman"
+        aria-label="Snowman - click for a playful Christmas greeting"
+        data-prop="snowman"
+      >
+        <svg class="snowman-svg" viewBox="0 0 160 205" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="80" cy="194" rx="48" ry="9" fill="rgba(22,50,79,0.2)" />
+          <!-- Stick arms -->
+          <g class="snowman-arm-left">
+            <path d="M44 114 L14 96 M24 102 L18 89" stroke="#5a3822" stroke-width="4.5" stroke-linecap="round" />
+          </g>
+          <g class="snowman-arm-right">
+            <path d="M116 114 L146 92 M136 100 L142 86" stroke="#5a3822" stroke-width="4.5" stroke-linecap="round" />
+          </g>
+          <!-- Bottom snowball -->
+          <circle cx="80" cy="150" r="42" fill="#f7fbff" stroke="#d5e5f5" stroke-width="2" />
+          <path d="M46 164 Q80 192 114 164 Q102 188 80 190 Q58 188 46 164 Z" fill="#dceaf7" opacity="0.7" />
+          <!-- Middle snowball -->
+          <circle cx="80" cy="108" r="30" fill="#fafdff" stroke="#d5e5f5" stroke-width="2" />
+          <!-- Buttons -->
+          <circle cx="80" cy="104" r="3.4" fill="#1e2d3d" />
+          <circle cx="80" cy="118" r="3.4" fill="#1e2d3d" />
+          <circle cx="80" cy="136" r="3.6" fill="#1e2d3d" />
+          <!-- Red Scarf -->
+          <path d="M55 83 Q80 94 105 83 Q108 92 103 95 Q80 105 57 95 Q52 92 55 83 Z" fill="#d63846" />
+          <path d="M62 92 L54 124 L69 127 L74 96 Z" fill="#e84a5f" />
+          <line x1="55" y1="120" x2="68" y2="123" stroke="#ffd166" stroke-width="2" />
+          <!-- Head -->
+          <circle cx="80" cy="64" r="24" fill="#ffffff" stroke="#d5e5f5" stroke-width="2" />
+          <!-- Rosy cheeks -->
+          <ellipse cx="66" cy="69" rx="4.5" ry="2.8" fill="#f4b8c1" opacity="0.85" />
+          <ellipse cx="94" cy="69" rx="4.5" ry="2.8" fill="#f4b8c1" opacity="0.85" />
+          <!-- Eyes -->
+          <circle cx="72" cy="59" r="3" fill="#1e2d3d" />
+          <circle cx="88" cy="59" r="3" fill="#1e2d3d" />
+          <circle cx="73" cy="58" r="1" fill="#ffffff" />
+          <circle cx="89" cy="58" r="1" fill="#ffffff" />
+          <!-- Carrot nose -->
+          <polygon points="80,63 99,67 80,70" fill="#ff7b29" stroke="#d95d16" stroke-width="0.8" stroke-linejoin="round" />
+          <!-- Smile -->
+          <circle cx="71" cy="74" r="1.8" fill="#1e2d3d" />
+          <circle cx="75" cy="76.5" r="1.8" fill="#1e2d3d" />
+          <circle cx="80" cy="77.2" r="1.8" fill="#1e2d3d" />
+          <circle cx="85" cy="76.5" r="1.8" fill="#1e2d3d" />
+          <circle cx="89" cy="74" r="1.8" fill="#1e2d3d" />
+          <!-- Blue Top Hat -->
+          <g class="snowman-hat">
+            <ellipse cx="80" cy="43" rx="28" ry="5.5" fill="#2c5784" />
+            <rect x="61" y="16" width="38" height="26" rx="4" fill="#37699e" />
+            <rect x="61" y="34" width="38" height="6" fill="#d63846" />
+            <path d="M64 18 Q80 14 96 18" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8" />
+          </g>
+        </svg>
+        <span class="prop-hint">Snowman</span>
+      </button>
+
+      <!-- SNOOPY'S RED DOGHOUSE (stationary home base) -->
+      <button
+        type="button"
+        class="scene-item doghouse-wrap interactive-prop"
+        id="doghouse"
+        aria-label="Snoopy's Christmas Doghouse - click to visit"
+        data-prop="doghouse"
+      >
+        <svg class="doghouse-svg" viewBox="0 0 140 205" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="72" cy="194" rx="58" ry="9" fill="rgba(22,50,79,0.22)" />
+          <g class="doghouse">
+            <rect x="24" y="122" width="94" height="72" rx="3" fill="#d63846" stroke="#231f20" stroke-width="2.5" />
+            <path d="M56 194 L56 157 Q71 140 86 157 L86 194 Z" fill="#1e2430" />
+            <polygon points="10,126 27,68 115,68 132,126" fill="#e84a5f" stroke="#231f20" stroke-width="2.5" stroke-linejoin="round" />
+            <!-- Snow cap on doghouse -->
+            <path d="M24 68 Q71 63 118 68" fill="none" stroke="#fffaf3" stroke-width="6" stroke-linecap="round" />
+            <!-- Mini tree on doghouse roof -->
+            <rect x="67" y="59" width="8" height="9" fill="#5a3822" />
+            <polygon points="71,12 48,60 94,60" fill="#2e7d4f" stroke="#184d30" stroke-width="1.8" stroke-linejoin="round" />
+            <polygon points="71,0 74,8 82,8 76,13 78,21 71,16 64,21 66,13 60,8 68,8" fill="#ffd166" />
+            <circle class="dh-light" cx="63" cy="36" r="3" fill="#ffd166" />
+            <circle class="dh-light" cx="79" cy="44" r="3" fill="#ff6b81" />
+            <circle class="dh-light" cx="66" cy="52" r="3" fill="#70d6ff" />
+            <!-- Doghouse lights -->
+            <path d="M22 82 Q71 100 120 82" fill="none" stroke="#231f20" stroke-width="1.6" />
+            <circle class="dh-light" cx="36" cy="87" r="3.8" fill="#ffd166" />
+            <circle class="dh-light" cx="56" cy="92" r="3.8" fill="#70d6ff" />
+            <circle class="dh-light" cx="78" cy="92" r="3.8" fill="#a8e6cf" />
+            <circle class="dh-light" cx="100" cy="88" r="3.8" fill="#ff6b81" />
+            <path d="M16 110 Q71 128 126 110" fill="none" stroke="#231f20" stroke-width="1.6" />
+            <circle class="dh-light" cx="32" cy="115" r="3.8" fill="#ff6b81" />
+            <circle class="dh-light" cx="57" cy="120" r="3.8" fill="#ffd166" />
+            <circle class="dh-light" cx="84" cy="120" r="3.8" fill="#a8e6cf" />
+            <circle class="dh-light" cx="108" cy="115" r="3.8" fill="#70d6ff" />
+          </g>
+        </svg>
+        <span class="prop-hint">Doghouse</span>
+      </button>
+
+      <!-- Snowy footprints trail layer -->
+      <div class="footprints-layer" id="footprintsLayer" aria-hidden="true"></div>
+
+      <!-- WALKING SNOOPY & WOODSTOCK COMPANION -->
+      <div class="snoopy-walker" id="snoopyWalker">
+        <!-- Floating Speech Bubble right above Snoopy -->
+        <div class="snoopy-speech" id="snoopySpeech" role="status" aria-live="polite" hidden>
+          <span class="speech-icon" id="speechIcon">🐾</span>
+          <span class="speech-text" id="speechText"></span>
+        </div>
+
+        <button
+          type="button"
+          class="scene-item snoopy-wrap interactive-prop"
+          id="snoopyScene"
+          aria-label="Snoopy and Woodstock - click for a big Christmas hug"
+          data-prop="snoopy"
+        >
+          <div class="snoopy-sprite" id="snoopySprite">
+            <svg class="snoopy-svg" viewBox="0 0 135 170" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="68" cy="158" rx="44" ry="8" fill="rgba(22,50,79,0.22)" />
+
+              <!-- Snoopy & Woodstock Hugging (inspired by reference 2) -->
+              <g class="snoopy-characters">
+                <!-- Snoopy tail & body -->
+                <path d="M32 140 Q16 141 14 148 Q24 151 38 147 Z" fill="#ffffff" stroke="#1e1e1e" stroke-width="2.6" stroke-linejoin="round" />
+                <path d="M38 93 Q30 130 38 149 L84 149 Q92 129 76 91 Z" fill="#ffffff" stroke="#1e1e1e" stroke-width="2.8" stroke-linejoin="round" />
+                <!-- Snoopy feet (animated independently when walking) -->
+                <g class="snoopy-foot snoopy-foot-left">
+                  <ellipse cx="55" cy="149" rx="14" ry="7.5" fill="#ffffff" stroke="#1e1e1e" stroke-width="2.6" />
+                  <line x1="61" y1="149" x2="67" y2="149" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round" />
+                </g>
+                <g class="snoopy-foot snoopy-foot-right">
+                  <ellipse cx="79" cy="149" rx="13" ry="7" fill="#ffffff" stroke="#1e1e1e" stroke-width="2.6" />
+                  <line x1="84" y1="149" x2="90" y2="149" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round" />
+                </g>
+
+                <!-- Green Scarf tail -->
+                <path class="snoopy-scarf" d="M42 91 Q20 107 14 125 L29 129 Q36 113 50 99 Z" fill="#2e7d4f" stroke="#1e1e1e" stroke-width="2.5" stroke-linejoin="round" />
+
+                <!-- Snoopy Head -->
+                <g class="snoopy-head">
+                  <path d="M28 57 C22 29, 50 13, 82 19 C108 19, 126 37, 118 60 C112 77, 86 80, 66 79 C46 80, 30 73, 28 57 Z" fill="#ffffff" stroke="#1e1e1e" stroke-width="2.8" />
+                  <!-- Snoopy black ear -->
+                  <ellipse cx="32" cy="63" rx="9" ry="18" transform="rotate(-8 32 63)" fill="#1e1e1e" />
+                  <path d="M30 55 C28 61, 28 69, 31 73" fill="none" stroke="#ffffff" stroke-width="1.3" opacity="0.6" />
+                  <!-- Happy closed eyes -->
+                  <path d="M54 33 Q61 30 68 32" fill="none" stroke="#1e1e1e" stroke-width="2.6" stroke-linecap="round" />
+                  <path d="M74 30 Q80 28 86 30" fill="none" stroke="#1e1e1e" stroke-width="2.6" stroke-linecap="round" />
+                  <!-- Nose -->
+                  <ellipse cx="111" cy="40" rx="7.5" ry="5.5" fill="#1e1e1e" />
+                  <!-- Gentle smile -->
+                  <path d="M64 59 Q72 70 83 66" fill="none" stroke="#1e1e1e" stroke-width="2.3" stroke-linecap="round" />
+                  <!-- Green Knit Beanie -->
+                  <path d="M23 36 C24 10, 54 -3, 78 13 C80 17, 78 21, 73 23 L29 42 C24 41, 22 39, 23 36 Z" fill="#2e7d4f" stroke="#1e1e1e" stroke-width="2.6" />
+                  <path d="M23 35 Q50 21 79 19 Q83 27 75 30 Q49 34 28 44 Q22 42 23 35 Z" fill="#23613c" stroke="#1e1e1e" stroke-width="2.4" />
+                  <!-- Beanie pom-pom -->
+                  <circle cx="32" cy="5" r="6.5" fill="#fffaf3" stroke="#1e1e1e" stroke-width="2.2" />
+                </g>
+
+                <!-- Woodstock hugging Snoopy -->
+                <g class="woodstock">
+                  <path d="M72 75 C72 60, 98 57, 102 75 C104 91, 94 101, 82 101 C72 101, 68 90, 72 75 Z" fill="#ffd166" stroke="#1e1e1e" stroke-width="2.5" />
+                  <path d="M81 73 Q86 70 90 73" fill="none" stroke="#1e1e1e" stroke-width="2.2" stroke-linecap="round" />
+                  <path d="M76 86 Q85 95 96 85" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round" />
+                  <path d="M75 62 C82 43, 111 44, 114 79 L105 82 C104 63, 88 62, 79 65 Z" fill="#d63846" stroke="#1e1e1e" stroke-width="2.4" stroke-linejoin="round" />
+                  <rect x="72" y="59" width="32" height="8" rx="4" transform="rotate(9 88 63)" fill="#fffaf3" stroke="#1e1e1e" stroke-width="2.2" />
+                  <circle cx="111" cy="85" r="5.5" fill="#fffaf3" stroke="#1e1e1e" stroke-width="2.2" />
+                </g>
+
+                <!-- Snoopy's arm hugging Woodstock -->
+                <path d="M57 97 Q73 90 89 97 Q95 107 84 113 Q69 115 56 109 Z" fill="#ffffff" stroke="#1e1e1e" stroke-width="2.5" />
+              </g>
+            </svg>
+          </div>
+          <span class="prop-hint">Snoopy &amp; Woodstock</span>
+        </button>
+      </div>
+
+      <!-- WARM STONE FIREPIT & HOT COCOA -->
+      <button
+        type="button"
+        class="scene-item firepit-wrap interactive-prop"
+        id="firepit"
+        aria-label="Warm Christmas Firepit and Hot Cocoa - click to warm up"
+        data-prop="firepit"
+      >
+        <svg class="firepit-svg" viewBox="0 0 185 155" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="92" cy="136" rx="74" ry="12" fill="rgba(22,50,79,0.22)" />
+          <!-- Flames -->
+          <g class="flames">
+            <path class="flame-outer" d="M92 30 C112 58, 122 82, 92 104 C62 82, 72 58, 92 30 Z" fill="#ff7b29" />
+            <path class="flame-mid" d="M92 46 C106 66, 112 85, 92 102 C72 85, 78 66, 92 46 Z" fill="#ffb703" />
+            <path class="flame-core" d="M92 64 C99 77, 102 90, 92 100 C82 90, 85 77, 92 64 Z" fill="#fff3b0" />
+          </g>
+          <!-- Logs -->
+          <rect x="64" y="96" width="56" height="10" rx="5" transform="rotate(-10 92 101)" fill="#5c351e" />
+          <rect x="64" y="96" width="56" height="10" rx="5" transform="rotate(12 92 101)" fill="#704225" />
+          <!-- Stone Firepit Rim -->
+          <ellipse cx="92" cy="112" rx="54" ry="16" fill="#7d8ca3" stroke="#536278" stroke-width="2" />
+          <ellipse cx="92" cy="108" rx="44" ry="11" fill="#3b261d" />
+          <path d="M40 112 L42 130 Q92 146 142 130 L144 112 Q92 128 40 112 Z" fill="#68778c" stroke="#475569" stroke-width="2" />
+          <!-- Stone joints -->
+          <line x1="65" y1="120" x2="66" y2="136" stroke="#475569" stroke-width="2" />
+          <line x1="92" y1="123" x2="92" y2="139" stroke="#475569" stroke-width="2" />
+          <line x1="119" y1="120" x2="118" y2="136" stroke="#475569" stroke-width="2" />
+          <!-- Two Mugs of Hot Cocoa -->
+          <g class="cocoa-mug-left">
+            <rect x="38" y="88" width="18" height="18" rx="4" fill="#ffd166" stroke="#231f20" stroke-width="1.6" />
+            <path d="M38 92 Q31 92 31 97 Q31 102 38 102" fill="none" stroke="#ffd166" stroke-width="2.5" />
+            <path d="M39 88 Q47 78 55 88 Z" fill="#fffaf3" />
+          </g>
+          <g class="cocoa-mug-right">
+            <rect x="128" y="88" width="18" height="18" rx="4" fill="#f4b8c1" stroke="#231f20" stroke-width="1.6" />
+            <path d="M146 92 Q153 92 153 97 Q153 102 146 102" fill="none" stroke="#f4b8c1" stroke-width="2.5" />
+            <path d="M129 88 Q137 78 145 88 Z" fill="#fffaf3" />
+          </g>
+        </svg>
+        <span class="prop-hint">Fireplace &amp; Cocoa</span>
+      </button>
+
+    </section>
+
+    <!-- ==================== 7. TOP HUD & MUSIC CONTROLS ==================== -->
+    <header class="hud-bar">
+      <div class="hud-left" id="hudLeft">
+        <span class="discovery-pill" id="discoveryPill" title="Click items in the snowy backyard!">
+          ✨ <span id="discoveryCount">0</span>/6
+        </span>
+        <button type="button" class="hud-btn" id="openCardBtn" title="Read Christmas Card">
+          💌 <span class="btn-label">Card</span>
+        </button>
+        <button type="button" class="hud-btn" id="replayBtn" title="Replay Opening Surprise">
+          ↻ <span class="btn-label">Replay</span>
+        </button>
+      </div>
+
+      <div class="music-pill" id="musicPill" aria-label="Background music controls">
+        <span class="music-note" id="musicNote" aria-hidden="true">🎵</span>
+        <button
+          type="button"
+          class="music-btn"
+          id="musicToggleBtn"
+          aria-label="Play or pause Christmas music"
+          title="Play / Pause Music"
+        >
+          ▶
+        </button>
+        <button
+          type="button"
+          class="music-btn"
+          id="muteBtn"
+          aria-label="Mute or unmute music"
+          title="Mute / Unmute"
+        >
+          🔊
+        </button>
+        <input
+          type="range"
+          id="volumeSlider"
+          class="volume-slider"
+          min="0"
+          max="1"
+          step="0.05"
+          value="0.45"
+          aria-label="Music volume"
+        />
+      </div>
+    </header>
+
+    <!-- ==================== 8. DISCOVERY MESSAGE TOAST ==================== -->
+    <div class="scene-toast" id="sceneToast" role="status" aria-live="polite">
+      <span class="toast-icon" id="toastIcon">✨</span>
+      <span class="toast-text" id="toastText">Tap the tree, gifts, snowman, lights, or Snoopy &amp; Woodstock!</span>
+    </div>
+
+    <!-- ==================== 9. OPENING SCREEN OVERLAY ==================== -->
+    <div class="overlay opening-overlay is-active" id="openingScreen" role="dialog" aria-modal="true" aria-labelledby="openingTitle">
+      <div class="opening-card">
+        <h1 class="opening-title" id="openingTitle">Merry Christmas! 🎄</h1>
+        <p class="opening-subtitle">A little Christmas surprise just for you.</p>
+
+        <button type="button" class="main-gift-trigger" id="mainGiftTrigger" aria-label="Click to open your Christmas gift">
+          <svg class="hero-gift-svg" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="70" cy="126" rx="48" ry="8" fill="rgba(0,0,0,0.25)" />
+            <g class="hero-gift-body">
+              <rect x="26" y="54" width="88" height="68" rx="10" fill="#d63846" />
+              <rect x="62" y="54" width="16" height="68" fill="#ffd166" />
+              <rect x="26" y="82" width="88" height="12" fill="#ffd166" opacity="0.92" />
+            </g>
+            <g class="hero-gift-lid">
+              <rect x="20" y="38" width="100" height="20" rx="7" fill="#e84a5f" />
+              <rect x="62" y="38" width="16" height="20" fill="#ffe08a" />
+              <path d="M70 38 C49 15, 29 24, 44 38 Z" fill="#ffd166" />
+              <path d="M70 38 C91 15, 111 24, 96 38 Z" fill="#ffd166" />
+              <circle cx="70" cy="37" r="6.5" fill="#ffb703" />
+            </g>
+          </svg>
+        </button>
+
+        <button type="button" class="glow-cta-btn" id="openGiftBtn">
+          Open Your Christmas Gift 🎁
+        </button>
+        <p class="music-hint">🎵 Soft Christmas music will play when you open your gift</p>
+      </div>
+    </div>
+
+    <!-- ==================== 10. MAIN CHRISTMAS GREETING CARD ==================== -->
+    <div class="overlay modal-overlay" id="greetingModal" role="dialog" aria-modal="true" aria-labelledby="greetingTitle" hidden>
+      <article class="letter-card greeting-card">
+        <button type="button" class="card-close-btn" id="closeGreetingBtn" aria-label="Close greeting card to explore the scene">✕</button>
+        <div class="card-ribbon">❄️ ✨ 🎄 ✨ ❄️</div>
+        <h2 class="card-heading" id="greetingTitle">Merry Christmas! ❤️</h2>
+        <div class="card-body">
+          <p>I hope this Christmas reminds you how special you are.</p>
+          <p>
+            I hope you find reasons to smile, moments of peace, and happiness in the little things.
+          </p>
+          <p>
+            You deserve good things, not just this Christmas, but every day.
+          </p>
+          <p class="card-signoff">Merry Christmas, my favorite person. ❤️</p>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="primary-letter-btn" id="openReminderBtn">
+            Read My Little Reminder 💌
+          </button>
+          <button type="button" class="secondary-letter-btn" id="exploreFromGreetingBtn">
+            Explore Scene 🎄
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <!-- ==================== 11. HEARTFELT REMINDER LETTER ==================== -->
+    <div class="overlay modal-overlay" id="reminderModal" role="dialog" aria-modal="true" aria-labelledby="reminderTitle" hidden>
+      <article class="letter-card reminder-letter">
+        <button type="button" class="card-close-btn" id="closeReminderBtn" aria-label="Close reminder letter to explore the scene">✕</button>
+        <div class="wax-seal" aria-hidden="true">❤️</div>
+        <h2 class="letter-heading" id="reminderTitle">Merry Christmas! ❤️</h2>
+        <div class="letter-scroll-safe">
+          <p>I hope this Christmas reminds you how special you are.</p>
+          <p>
+            I know that sometimes things don't go as planned. There may be days when you feel tired,
+            disappointed, or like you're failing.
+          </p>
+          <p class="emphasis-line">But please remember this:</p>
+          <p>
+            Even when you feel like you're failing, keep going. Don't give up on yourself. Every little
+            step you take matters, even when you don't notice your own progress.
+          </p>
+          <p>You don't have to be perfect. You don't have to figure everything out right away.</p>
+          <p>
+            I'm proud of you. I'm proud of how far you've come, how hard you try, and how you continue
+            even when things get difficult.
+          </p>
+          <p>
+            I hope you find reasons to smile, moments of peace, and happiness in the little things.
+          </p>
+          <p>You deserve good things, not just this Christmas, but every day.</p>
+          <p>Always take care of yourself. Keep believing in yourself.</p>
+          <p class="letter-signoff">Merry Christmas, my favorite person. ❤️</p>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="secondary-letter-btn" id="backToGreetingBtn">
+            ← Back to Card
+          </button>
+          <button type="button" class="primary-letter-btn" id="exploreFromReminderBtn">
+            Explore Scene ✨
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <!-- Local Background Audio -->
+    <audio id="bgMusic" loop preload="auto">
+      <source src="assets/christmas-background-music/merry-christmas-bg.mp3" type="audio/mpeg" />
+    </audio>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,1595 @@
+/* ==========================================================================
+   A LITTLE CHRISTMAS FOR YOU
+   Cozy Illustrated Christmas Postcard Stylesheet
+   ========================================================================== */
+
+:root {
+  /* Required Palette */
+  --xmas-red: #d63846;
+  --xmas-red-bright: #e84a5f;
+  --forest-green: #1f5c3a;
+  --forest-green-light: #2e7d4f;
+  --cream-white: #fffaf3;
+  --pastel-pink: #f4b8c1;
+  --pastel-pink-deep: #e295a2;
+  --warm-gold: #ffd166;
+  --warm-amber: #ffb703;
+  --snowy-blue-dark: #102542;
+  --snowy-blue-mid: #1e426c;
+  --snowy-blue-light: #35618e;
+  --snow-ice: #dceaf7;
+
+  /* UI Surfaces */
+  --glass-bg: rgba(16, 37, 66, 0.58);
+  --glass-border: rgba(255, 250, 243, 0.24);
+  --ink-dark: #2a2433;
+  --ink-soft: #4c4359;
+
+  /* Typography */
+  --font-display: 'Caveat', 'Georgia', cursive;
+  --font-serif: 'Lora', 'Georgia', serif;
+  --font-ui: 'Quicksand', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* ==================== STRICT ZERO-SCROLL RESET ==================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  color: var(--cream-white);
+  background: var(--snowy-blue-dark);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.postcard {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    var(--snowy-blue-dark) 0%,
+    var(--snowy-blue-mid) 44%,
+    var(--snowy-blue-light) 72%,
+    #789fc2 100%
+  );
+}
+
+/* ==================== 1. SKY, MOON, CLOUDS, STARS ==================== */
+.sky-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.crescent-moon {
+  position: absolute;
+  top: clamp(3.4rem, 8vh, 5.2rem);
+  right: clamp(14%, 22vw, 28%);
+  width: clamp(46px, 5.5vw, 72px);
+  height: clamp(46px, 5.5vw, 72px);
+  border-radius: 50%;
+  box-shadow: inset -14px -8px 0 0 #fff5cc;
+  transform: rotate(-18deg);
+  filter: drop-shadow(0 0 18px rgba(255, 238, 168, 0.72));
+  animation: moonFloat 7s ease-in-out infinite;
+}
+
+.moon-glow {
+  position: absolute;
+  inset: -28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 238, 175, 0.25) 0%, transparent 70%);
+}
+
+.cloud {
+  position: absolute;
+  background: rgba(255, 250, 243, 0.14);
+  border-radius: 999px;
+  filter: blur(1px);
+}
+
+.cloud::before,
+.cloud::after {
+  content: '';
+  position: absolute;
+  background: inherit;
+  border-radius: 50%;
+}
+
+.cloud-1 {
+  top: 12%;
+  left: 24%;
+  width: clamp(90px, 12vw, 150px);
+  height: 28px;
+  animation: cloudDrift 28s ease-in-out infinite alternate;
+}
+
+.cloud-1::before {
+  width: 52px;
+  height: 44px;
+  top: -18px;
+  left: 20px;
+}
+
+.cloud-1::after {
+  width: 42px;
+  height: 36px;
+  top: -12px;
+  right: 22px;
+}
+
+.cloud-2 {
+  top: 18%;
+  right: 12%;
+  width: clamp(80px, 10vw, 130px);
+  height: 24px;
+  animation: cloudDrift 34s ease-in-out infinite alternate-reverse;
+}
+
+.cloud-2::before {
+  width: 44px;
+  height: 38px;
+  top: -16px;
+  left: 18px;
+}
+
+.cloud-2::after {
+  width: 36px;
+  height: 30px;
+  top: -10px;
+  right: 18px;
+}
+
+.cloud-3 {
+  top: 8%;
+  left: 48%;
+  width: clamp(70px, 8vw, 110px);
+  height: 20px;
+  opacity: 0.75;
+  animation: cloudDrift 24s ease-in-out infinite alternate;
+}
+
+.cloud-3::before {
+  width: 38px;
+  height: 32px;
+  top: -14px;
+  left: 16px;
+}
+
+.stars-layer {
+  position: absolute;
+  inset: 0 0 42% 0;
+}
+
+.floating-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff9dc;
+  box-shadow: 0 0 8px rgba(255, 233, 153, 0.9);
+  animation: starTwinkle var(--dur, 3.2s) ease-in-out infinite,
+             starFloat var(--float-dur, 7s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+#snowCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 14;
+}
+
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+  overflow: hidden;
+}
+
+.burst-particle {
+  position: absolute;
+  font-size: clamp(1rem, 2vw, 1.45rem);
+  pointer-events: none;
+  animation: burstOut 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ==================== 2. DISTANT HORIZON & PICKET FENCE ==================== */
+.horizon-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 24vh;
+  height: 30vh;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.distant-pines {
+  position: absolute;
+  inset: 0;
+}
+
+.pine {
+  position: absolute;
+  bottom: 6vh;
+  width: 0;
+  height: 0;
+  border-left: 36px solid transparent;
+  border-right: 36px solid transparent;
+  border-bottom: 92px solid #264e6c;
+  filter: drop-shadow(0 -3px 0 #dceaf7);
+}
+
+.pine::after {
+  content: '';
+  position: absolute;
+  left: -26px;
+  top: 26px;
+  width: 0;
+  height: 0;
+  border-left: 26px solid transparent;
+  border-right: 26px solid transparent;
+  border-bottom: 68px solid #2d5c7e;
+}
+
+.pine-1 { left: 16%; transform: scale(0.95); }
+.pine-2 { left: 26%; transform: scale(0.75); }
+.pine-3 { left: 60%; transform: scale(0.8); }
+.pine-4 { right: 15%; transform: scale(1.05); }
+.pine-5 { right: 4%; transform: scale(0.82); }
+
+.distant-roofs {
+  position: absolute;
+  inset: 0;
+}
+
+.mini-house {
+  position: absolute;
+  bottom: 6.5vh;
+  width: 82px;
+  height: 44px;
+  background: #c98695;
+  border-radius: 3px 3px 0 0;
+  opacity: 0.72;
+}
+
+.mini-house::before {
+  content: '';
+  position: absolute;
+  top: -26px;
+  left: -8px;
+  width: 0;
+  height: 0;
+  border-left: 49px solid transparent;
+  border-right: 49px solid transparent;
+  border-bottom: 28px solid #eef6ff;
+}
+
+.mini-house::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 18px;
+  width: 14px;
+  height: 16px;
+  background: #ffd166;
+  box-shadow: 28px 0 0 #ffd166;
+  border-radius: 2px;
+}
+
+.mini-house-left { left: 32%; }
+.mini-house-right { right: 20%; }
+
+/* Pastel-pink picket fence inspired by the cozy backyard reference */
+.picket-fence {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(66px, 11vh, 102px);
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 0 2px;
+  background: linear-gradient(180deg, transparent 0%, rgba(226, 149, 162, 0.92) 32%, #d88394 100%);
+  border-top: 4px solid rgba(255, 250, 243, 0.78);
+}
+
+.fence-post {
+  flex: 1 0 18px;
+  height: 100%;
+  background: linear-gradient(180deg, #f7c7cf 0%, var(--pastel-pink) 42%, #dd8b9a 100%);
+  clip-path: polygon(50% 0%, 100% 18%, 100% 100%, 0% 100%, 0% 18%);
+  position: relative;
+}
+
+.fence-post::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 18%;
+  background: #fffaf3;
+  opacity: 0.9;
+}
+
+/* ==================== 3. COZY LEFT HOUSE WALL ==================== */
+.house-wall {
+  position: absolute;
+  left: 0;
+  bottom: 18vh;
+  width: clamp(78px, 11.5vw, 155px);
+  height: clamp(190px, 44vh, 360px);
+  background: linear-gradient(135deg, #f4c3cb 0%, #e59ca8 65%, #cf7f8d 100%);
+  border-right: 4px solid #be6e7d;
+  z-index: 4;
+  box-shadow: 10px 8px 24px rgba(16, 37, 66, 0.25);
+  pointer-events: none;
+}
+
+.roof-trim {
+  position: absolute;
+  top: -18px;
+  left: -10px;
+  right: -18px;
+  height: 26px;
+  background: linear-gradient(180deg, #fffaf3 0%, #dbe9f7 68%, #9e4752 69%, #7f323d 100%);
+  border-radius: 0 12px 10px 0;
+  transform: rotate(6deg);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.18);
+}
+
+.house-window {
+  position: absolute;
+  top: 24%;
+  left: 16%;
+  width: 64%;
+  height: 44%;
+  background: radial-gradient(circle at 50% 45%, #ffe699 0%, #ffbe4f 58%, #e28432 100%);
+  border: 4px solid #6c4654;
+  border-radius: 8px;
+  box-shadow: 0 0 28px rgba(255, 209, 102, 0.65);
+}
+
+.window-panes {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 3px;
+  background: #6c4654;
+  padding: 2px;
+}
+
+.window-panes span {
+  background: linear-gradient(145deg, rgba(255, 244, 196, 0.92), rgba(255, 193, 94, 0.85));
+}
+
+.window-wreath {
+  position: absolute;
+  inset: -12px;
+  border: 9px dashed var(--forest-green);
+  border-radius: 16px;
+  box-shadow: 0 0 0 3px var(--forest-green-light);
+}
+
+.wreath-bow {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  width: 22px;
+  height: 12px;
+  transform: translateX(-50%);
+  background: var(--xmas-red);
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+/* ==================== 4. STRING LIGHTS ==================== */
+.string-lights {
+  position: absolute;
+  top: 2.5vh;
+  left: 0;
+  right: 0;
+  height: 22vh;
+  z-index: 6;
+  cursor: pointer;
+}
+
+.lights-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wire {
+  stroke: rgba(34, 42, 58, 0.78);
+  stroke-width: 2.5;
+}
+
+.wire-back {
+  opacity: 0.65;
+  stroke-width: 2;
+}
+
+.string-bulb {
+  transition: transform 0.25s ease, filter 0.25s ease;
+  animation: bulbTwinkle var(--twinkle-dur, 2.2s) ease-in-out infinite;
+  animation-delay: var(--twinkle-delay, 0s);
+}
+
+.string-lights.is-sparkling .string-bulb {
+  animation-duration: 0.45s !important;
+  filter: drop-shadow(0 0 12px currentColor) brightness(1.35);
+}
+
+/* ==================== 5. SNOWY GROUND ==================== */
+.snow-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30vh;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.snow-hill {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  border-radius: 50% 50% 0 0;
+}
+
+.snow-hill-back {
+  bottom: 0;
+  height: 100%;
+  background: linear-gradient(180deg, #e7f1fb 0%, #c8dcf0 65%, #b4cde6 100%);
+}
+
+.snow-hill-front {
+  bottom: -6%;
+  height: 82%;
+  background: linear-gradient(180deg, #fffaf3 0%, #edf4fc 55%, #d6e6f6 100%);
+  box-shadow: inset 0 10px 24px rgba(255, 255, 255, 0.9);
+}
+
+.fire-snow-glow {
+  position: absolute;
+  right: 4%;
+  bottom: 5%;
+  width: clamp(140px, 24vw, 280px);
+  height: 110px;
+  background: radial-gradient(ellipse at center, rgba(255, 178, 71, 0.36) 0%, transparent 72%);
+  animation: fireGlowPulse 2.4s ease-in-out infinite;
+}
+
+/* ==================== 6. INTERACTIVE SCENE STAGE ==================== */
+.scene-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.scene-item {
+  position: absolute;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  outline: none;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.28s ease;
+}
+
+.scene-item:hover,
+.scene-item:focus-visible {
+  transform: translateY(-4px) scale(1.04);
+  filter: drop-shadow(0 0 12px rgba(255, 209, 102, 0.55));
+}
+
+.scene-item:active {
+  transform: scale(0.97);
+}
+
+.prop-hint {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  transform: translateX(-50%);
+  background: rgba(16, 37, 66, 0.72);
+  color: var(--cream-white);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 250, 243, 0.26);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, bottom 0.25s ease;
+}
+
+.scene-item:hover .prop-hint,
+.scene-item:focus-visible .prop-hint {
+  opacity: 1;
+  bottom: -6px;
+}
+
+/* --- Christmas Tree --- */
+.tree-wrap {
+  left: clamp(7%, 10vw, 13%);
+  bottom: 13vh;
+  width: clamp(148px, 21vw, 255px);
+  z-index: 9;
+}
+
+.tree-aura {
+  position: absolute;
+  inset: 8% 10%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 209, 102, 0.28) 0%, transparent 72%);
+  animation: treeGlow 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.tree-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.t-bulb {
+  animation: bulbTwinkle 2.1s ease-in-out infinite;
+}
+
+.t-bulb.b2, .t-bulb.b5, .t-bulb.b8 { animation-delay: 0.5s; }
+.t-bulb.b3, .t-bulb.b6, .t-bulb.b9 { animation-delay: 1s; }
+.t-bulb.b4, .t-bulb.b7, .t-bulb.b10 { animation-delay: 1.5s; }
+
+.tree-star {
+  transform-origin: 130px 28px;
+  filter: drop-shadow(0 0 10px rgba(255, 209, 102, 0.95));
+  animation: starPulse 2.8s ease-in-out infinite;
+}
+
+.tree-wrap.is-sparkling .t-bulb {
+  animation-duration: 0.35s;
+  filter: drop-shadow(0 0 10px #fff);
+}
+
+.tree-wrap.is-sparkling .tree-aura {
+  transform: scale(1.22);
+  background: radial-gradient(circle, rgba(255, 216, 117, 0.55) 0%, transparent 72%);
+}
+
+/* --- Gift Boxes --- */
+.gifts-cluster {
+  position: absolute;
+  left: clamp(20%, 24vw, 29%);
+  bottom: 11.5vh;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(2px, 0.6vw, 8px);
+  z-index: 11;
+  pointer-events: none;
+}
+
+.gift-box {
+  position: relative;
+  width: clamp(44px, 5.4vw, 72px);
+}
+
+.gift-pink {
+  width: clamp(38px, 4.7vw, 62px);
+}
+
+.gift-green {
+  width: clamp(40px, 4.9vw, 65px);
+}
+
+.gift-box svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.gift-lid {
+  transform-origin: 18px 34px;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.gift-box.is-opened .gift-lid {
+  transform: translateY(-10px) rotate(-18deg);
+}
+
+.gift-box.is-bouncing {
+  animation: giftBounce 0.65s ease;
+}
+
+/* --- Snowman --- */
+.snowman-wrap {
+  left: clamp(35%, 39vw, 43%);
+  bottom: 13vh;
+  width: clamp(86px, 11vw, 138px);
+  z-index: 10;
+  animation: snowmanIdle 4.4s ease-in-out infinite;
+}
+
+.snowman-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.snowman-hat {
+  transform-origin: 80px 42px;
+  transition: transform 0.4s ease;
+}
+
+.snowman-arm-right {
+  transform-origin: 116px 114px;
+}
+
+.snowman-wrap.is-waving {
+  animation: snowmanJump 0.85s ease;
+}
+
+.snowman-wrap.is-waving .snowman-hat {
+  transform: translateY(-8px) rotate(12deg);
+}
+
+.snowman-wrap.is-waving .snowman-arm-right {
+  animation: armWave 0.4s ease-in-out 2;
+}
+
+/* --- Stationary Red Doghouse --- */
+.doghouse-wrap {
+  left: clamp(56%, 60vw, 64%);
+  bottom: 13vh;
+  width: clamp(82px, 10.5vw, 134px);
+  z-index: 9;
+}
+
+.doghouse-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.dh-light {
+  animation: bulbTwinkle 2s ease-in-out infinite;
+}
+
+.dh-light:nth-of-type(even) {
+  animation-delay: 0.9s;
+}
+
+.doghouse-wrap.is-sparkling .dh-light {
+  animation-duration: 0.4s;
+  filter: drop-shadow(0 0 8px currentColor);
+}
+
+/* --- Snow Footprints Trail --- */
+.footprints-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+  overflow: hidden;
+}
+
+.snow-footprint {
+  position: absolute;
+  font-size: clamp(0.62rem, 1.1vw, 0.85rem);
+  opacity: 0.72;
+  filter: drop-shadow(0 1px 2px rgba(22, 50, 79, 0.25));
+  animation: footprintFade 2.2s ease-out forwards;
+}
+
+/* --- Walking Snoopy & Woodstock + Speech Bubble --- */
+.snoopy-walker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(82px, 10vw, 126px);
+  z-index: 13;
+  pointer-events: none;
+  will-change: transform;
+  transition: transform 0.75s cubic-bezier(0.42, 0.08, 0.56, 0.96);
+}
+
+.snoopy-wrap {
+  position: relative;
+  width: 100%;
+  pointer-events: auto;
+}
+
+.snoopy-sprite {
+  width: 100%;
+  transition: transform 0.22s ease;
+  transform-origin: center bottom;
+}
+
+.snoopy-sprite.is-facing-left {
+  transform: scaleX(-1);
+}
+
+.snoopy-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.snoopy-characters {
+  transform-origin: 65px 150px;
+  animation: snoopyIdle 3.8s ease-in-out infinite;
+}
+
+.snoopy-foot {
+  transform-origin: center 145px;
+}
+
+.snoopy-scarf {
+  transform-origin: 45px 95px;
+}
+
+.woodstock {
+  transform-origin: 86px 94px;
+  animation: woodstockBob 2.6s ease-in-out infinite;
+}
+
+.snoopy-walker.is-walking .snoopy-characters {
+  animation: snoopyWalkBob 0.34s ease-in-out infinite;
+}
+
+.snoopy-walker.is-walking .snoopy-foot-left {
+  animation: footStepLeft 0.34s ease-in-out infinite;
+}
+
+.snoopy-walker.is-walking .snoopy-foot-right {
+  animation: footStepRight 0.34s ease-in-out infinite;
+}
+
+.snoopy-walker.is-walking .snoopy-scarf {
+  animation: scarfFlutter 0.34s ease-in-out infinite;
+}
+
+.snoopy-wrap.is-happy .snoopy-characters {
+  animation: happyHop 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* --- Snoopy Floating Speech Bubble --- */
+.snoopy-speech {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(calc(-50% + var(--bubble-shift, 0px)));
+  width: max-content;
+  max-width: min(76vw, 275px);
+  background: linear-gradient(175deg, #fffdf9 0%, var(--cream-white) 100%);
+  color: var(--ink-dark);
+  border: 2px solid var(--warm-gold);
+  border-radius: 18px;
+  padding: 8px 13px;
+  font-size: clamp(0.75rem, 1.6vw, 0.88rem);
+  font-weight: 700;
+  line-height: 1.35;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  box-shadow: 0 12px 28px rgba(10, 22, 42, 0.36);
+  pointer-events: none;
+  z-index: 20;
+}
+
+.snoopy-speech[hidden] {
+  display: none;
+}
+
+.snoopy-speech.is-popping {
+  animation: speechPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.snoopy-speech::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - var(--bubble-shift, 0px));
+  bottom: -9px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 9px solid var(--warm-gold);
+}
+
+.snoopy-speech::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - var(--bubble-shift, 0px));
+  bottom: -6px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 7px solid var(--cream-white);
+  z-index: 1;
+}
+
+.speech-icon {
+  flex-shrink: 0;
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+
+/* --- Firepit & Hot Cocoa --- */
+.firepit-wrap {
+  right: clamp(4%, 6vw, 9%);
+  bottom: 12vh;
+  width: clamp(106px, 13.5vw, 174px);
+  z-index: 10;
+}
+
+.firepit-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.flames {
+  transform-origin: 92px 100px;
+  animation: flameFlicker 1.3s ease-in-out infinite alternate;
+}
+
+.firepit-wrap.is-stoked .flames {
+  transform: scale(1.16);
+  filter: drop-shadow(0 0 14px rgba(255, 183, 3, 0.9));
+}
+
+/* ==================== 7. TOP HUD & MUSIC CONTROLS ==================== */
+.hud-bar {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.hud-left,
+.music-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  padding: 6px 10px;
+  box-shadow: 0 8px 20px rgba(8, 20, 38, 0.35);
+  pointer-events: auto;
+}
+
+.hud-left {
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.hud-left.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px);
+}
+
+.discovery-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--warm-gold);
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+.hud-btn,
+.music-btn {
+  border: none;
+  background: rgba(255, 250, 243, 0.14);
+  color: var(--cream-white);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.music-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  justify-content: center;
+}
+
+.hud-btn:hover,
+.music-btn:hover {
+  background: rgba(255, 250, 243, 0.26);
+  transform: translateY(-1px);
+}
+
+.music-note {
+  display: inline-block;
+  font-size: 0.95rem;
+}
+
+.music-pill.is-playing .music-note {
+  animation: musicDance 1.4s ease-in-out infinite;
+}
+
+.volume-slider {
+  width: clamp(46px, 6vw, 72px);
+  accent-color: var(--warm-gold);
+  cursor: pointer;
+}
+
+/* ==================== 8. DISCOVERY TOAST ==================== */
+.scene-toast {
+  position: absolute;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: min(92vw, 540px);
+  background: rgba(16, 37, 66, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 209, 102, 0.42);
+  color: var(--cream-white);
+  padding: 9px 16px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(0.78rem, 1.8vw, 0.92rem);
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 10px 26px rgba(6, 17, 34, 0.45);
+  z-index: 26;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+}
+
+.scene-toast.is-popping {
+  animation: toastPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.toast-icon {
+  flex-shrink: 0;
+  font-size: 1.05rem;
+}
+
+/* ==================== 9. OVERLAYS & MODALS ==================== */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 3vw, 24px);
+  z-index: 40;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.opening-overlay {
+  background: radial-gradient(circle at center, rgba(16, 37, 66, 0.56) 0%, rgba(10, 22, 42, 0.78) 100%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.opening-overlay.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.opening-card {
+  width: min(92vw, 440px);
+  text-align: center;
+  background: linear-gradient(160deg, rgba(25, 55, 92, 0.88), rgba(16, 37, 66, 0.92));
+  border: 1.5px solid rgba(255, 209, 102, 0.42);
+  border-radius: 28px;
+  padding: clamp(20px, 4vh, 34px) clamp(18px, 4vw, 30px);
+  box-shadow: 0 24px 60px rgba(6, 15, 30, 0.55), 0 0 40px rgba(255, 209, 102, 0.14);
+}
+
+.opening-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 6vw, 3.1rem);
+  color: var(--warm-gold);
+  line-height: 1.1;
+  text-shadow: 0 3px 14px rgba(255, 183, 3, 0.35);
+}
+
+.opening-subtitle {
+  margin-top: 8px;
+  font-size: clamp(0.92rem, 2.2vw, 1.08rem);
+  color: var(--cream-white);
+  opacity: 0.94;
+}
+
+.main-gift-trigger {
+  display: block;
+  margin: clamp(12px, 2.5vh, 22px) auto;
+  width: clamp(106px, 22vw, 144px);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  animation: heroGiftFloat 2.8s ease-in-out infinite;
+}
+
+.hero-gift-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 10px 22px rgba(214, 56, 70, 0.38));
+}
+
+.hero-gift-lid {
+  transform-origin: 24px 52px;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.main-gift-trigger.is-opening {
+  animation: giftShake 0.45s ease;
+}
+
+.main-gift-trigger.is-opening .hero-gift-lid {
+  transform: translateY(-22px) rotate(-26deg);
+}
+
+.glow-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 999px;
+  padding: clamp(11px, 1.8vh, 14px) clamp(20px, 4vw, 28px);
+  font-family: var(--font-ui);
+  font-size: clamp(0.92rem, 2.3vw, 1.05rem);
+  font-weight: 700;
+  color: #3a191c;
+  background: linear-gradient(135deg, #ffe28a 0%, var(--warm-gold) 55%, #f4b8c1 100%);
+  box-shadow: 0 0 22px rgba(255, 209, 102, 0.58), 0 8px 20px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+
+.glow-cta-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 0 30px rgba(255, 209, 102, 0.85), 0 12px 26px rgba(0, 0, 0, 0.3);
+}
+
+.music-hint {
+  margin-top: 12px;
+  font-size: 0.76rem;
+  color: var(--snow-ice);
+  opacity: 0.82;
+}
+
+/* ==================== 10 & 11. GREETING CARD & REMINDER LETTER ==================== */
+.modal-overlay {
+  background: rgba(10, 22, 42, 0.62);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.letter-card {
+  position: relative;
+  width: min(92vw, 500px);
+  max-height: 86dvh;
+  background: linear-gradient(175deg, #fffdf9 0%, var(--cream-white) 62%, #fdeef0 100%);
+  color: var(--ink-dark);
+  border-radius: 24px;
+  border: 2px solid rgba(214, 56, 70, 0.26);
+  box-shadow: 0 24px 60px rgba(7, 16, 32, 0.55), inset 0 0 0 5px rgba(255, 209, 102, 0.25);
+  padding: clamp(18px, 3vh, 28px) clamp(18px, 4vw, 30px);
+  text-align: center;
+  animation: cardReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.reminder-letter {
+  width: min(93vw, 560px);
+  max-height: 88dvh;
+  text-align: left;
+  padding: clamp(16px, 2.5vh, 26px) clamp(16px, 3.6vw, 30px);
+}
+
+.card-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(214, 56, 70, 0.12);
+  color: var(--xmas-red);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.card-close-btn:hover {
+  background: rgba(214, 56, 70, 0.22);
+  transform: scale(1.08);
+}
+
+.card-ribbon {
+  font-size: 0.95rem;
+  letter-spacing: 4px;
+  margin-bottom: 4px;
+}
+
+.wax-seal {
+  align-self: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--xmas-red-bright), #a9202e);
+  color: var(--cream-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  margin-bottom: 6px;
+  box-shadow: 0 4px 12px rgba(169, 32, 46, 0.35);
+}
+
+.card-heading,
+.letter-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4.5vw, 2.4rem);
+  color: var(--xmas-red);
+  line-height: 1.1;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.card-body {
+  font-family: var(--font-serif);
+  font-size: clamp(0.88rem, 1.9vh, 1.02rem);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-signoff,
+.letter-signoff {
+  font-family: var(--font-display);
+  font-size: clamp(1.32rem, 3.2vw, 1.65rem);
+  color: var(--forest-green);
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.letter-scroll-safe {
+  font-family: var(--font-serif);
+  font-size: clamp(0.75rem, 1.58dvh, 0.94rem);
+  line-height: 1.42;
+  color: var(--ink-soft);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 0.95dvh, 9px);
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(214, 56, 70, 0.3) transparent;
+}
+
+.emphasis-line {
+  font-weight: 600;
+  color: var(--xmas-red);
+}
+
+.card-actions {
+  margin-top: clamp(12px, 2vh, 18px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.primary-letter-btn,
+.secondary-letter-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-family: var(--font-ui);
+  font-size: clamp(0.82rem, 1.9vw, 0.94rem);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.primary-letter-btn {
+  color: var(--cream-white);
+  background: linear-gradient(135deg, var(--xmas-red-bright) 0%, var(--xmas-red) 100%);
+  box-shadow: 0 6px 16px rgba(214, 56, 70, 0.34);
+}
+
+.primary-letter-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(214, 56, 70, 0.44);
+}
+
+.secondary-letter-btn {
+  color: var(--forest-green);
+  background: rgba(46, 125, 79, 0.13);
+}
+
+.secondary-letter-btn:hover {
+  background: rgba(46, 125, 79, 0.22);
+  transform: translateY(-1px);
+}
+
+/* ==================== KEYFRAME ANIMATIONS ==================== */
+@keyframes moonFloat {
+  0%, 100% { transform: rotate(-18deg) translateY(0); }
+  50% { transform: rotate(-15deg) translateY(-6px); }
+}
+
+@keyframes cloudDrift {
+  0% { transform: translateX(-14px); }
+  100% { transform: translateX(18px); }
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.38; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes starFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+
+@keyframes bulbTwinkle {
+  0%, 100% { opacity: 0.68; filter: brightness(0.92); }
+  50% { opacity: 1; filter: brightness(1.35) drop-shadow(0 0 6px currentColor); }
+}
+
+@keyframes treeGlow {
+  0%, 100% { opacity: 0.72; transform: scale(0.98); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes starPulse {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.12) rotate(5deg); }
+}
+
+@keyframes giftBounce {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-12px) scale(1.06); }
+  65% { transform: translateY(-4px); }
+}
+
+@keyframes snowmanIdle {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
+}
+
+@keyframes snowmanJump {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-16px) scale(1.05); }
+  70% { transform: translateY(-4px); }
+}
+
+@keyframes armWave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-22deg); }
+}
+
+@keyframes snoopyIdle {
+  0%, 100% { transform: translateY(0) rotate(-0.8deg); }
+  50% { transform: translateY(-3px) rotate(0.8deg); }
+}
+
+@keyframes woodstockBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px) rotate(2deg); }
+}
+
+@keyframes happyHop {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-15px) scale(1.06); }
+  75% { transform: translateY(-3px); }
+}
+
+@keyframes snoopyWalkBob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-6px) rotate(2deg); }
+}
+
+@keyframes footStepLeft {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(5px, -5px) rotate(-10deg); }
+}
+
+@keyframes footStepRight {
+  0%, 100% { transform: translate(5px, -5px) rotate(10deg); }
+  50% { transform: translate(0, 0) rotate(0deg); }
+}
+
+@keyframes scarfFlutter {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(10deg); }
+}
+
+@keyframes footprintFade {
+  0% { opacity: 0.72; transform: scale(0.9); }
+  100% { opacity: 0; transform: scale(1.1); }
+}
+
+@keyframes speechPop {
+  0% {
+    opacity: 0;
+    transform: translateX(calc(-50% + var(--bubble-shift, 0px))) translateY(8px) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(calc(-50% + var(--bubble-shift, 0px))) translateY(0) scale(1);
+  }
+}
+
+@keyframes flameFlicker {
+  0% { transform: scale(0.96) skewX(-2deg); opacity: 0.92; }
+  50% { transform: scale(1.04) skewX(2deg); opacity: 1; }
+  100% { transform: scale(0.98) skewX(-1deg); opacity: 0.95; }
+}
+
+@keyframes fireGlowPulse {
+  0%, 100% { opacity: 0.72; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes heroGiftFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(1.5deg); }
+}
+
+@keyframes giftShake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg) scale(1.05); }
+  75% { transform: rotate(6deg) scale(1.05); }
+}
+
+@keyframes cardReveal {
+  0% { opacity: 0; transform: translateY(24px) scale(0.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toastPop {
+  0% { transform: translateX(-50%) scale(0.9); }
+  50% { transform: translateX(-50%) scale(1.05); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+
+@keyframes musicDance {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-3px) rotate(8deg); }
+}
+
+@keyframes burstOut {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
+  100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(24deg); }
+}
+
+/* ==================== RESPONSIVE BREAKPOINTS (MOBILE & TABLET) ==================== */
+@media (max-width: 900px) {
+  .house-wall {
+    width: clamp(56px, 10vw, 88px);
+    height: clamp(160px, 34vh, 240px);
+  }
+
+  .tree-wrap {
+    left: 6%;
+    width: clamp(132px, 27vw, 190px);
+  }
+
+  .gifts-cluster {
+    left: 24%;
+  }
+
+  .snowman-wrap {
+    left: 40%;
+    width: clamp(78px, 15vw, 110px);
+  }
+
+  .doghouse-wrap {
+    left: 59%;
+    width: clamp(74px, 14vw, 108px);
+  }
+
+  .snoopy-walker {
+    width: clamp(74px, 13vw, 104px);
+  }
+
+  .firepit-wrap {
+    right: 3%;
+    width: clamp(92px, 17vw, 130px);
+  }
+}
+
+@media (max-width: 640px) {
+  .hud-bar {
+    gap: 6px;
+  }
+
+  .hud-left,
+  .music-pill {
+    padding: 5px 8px;
+    gap: 4px;
+  }
+
+  .hud-btn .btn-label {
+    display: none;
+  }
+
+  .volume-slider {
+    width: 44px;
+  }
+
+  .house-wall {
+    width: 52px;
+    height: 155px;
+    bottom: 24vh;
+  }
+
+  .window-wreath {
+    inset: -7px;
+    border-width: 6px;
+  }
+
+  .horizon-layer {
+    bottom: 28vh;
+  }
+
+  .snow-ground {
+    height: 36vh;
+  }
+
+  /* Two tidy, tap-friendly staggered layers on narrow portrait phones */
+  .tree-wrap {
+    left: 4%;
+    bottom: 21vh;
+    width: clamp(122px, 34vw, 156px);
+  }
+
+  .snowman-wrap {
+    left: 39%;
+    bottom: 22vh;
+    width: clamp(74px, 21vw, 96px);
+  }
+
+  .firepit-wrap {
+    right: 3%;
+    bottom: 21.5vh;
+    width: clamp(86px, 24vw, 114px);
+  }
+
+  .gifts-cluster {
+    left: 8%;
+    bottom: 9.2vh;
+    gap: 4px;
+  }
+
+  .gift-box {
+    width: clamp(42px, 11.5vw, 52px);
+  }
+
+  .gift-pink {
+    width: clamp(38px, 10.5vw, 48px);
+  }
+
+  .gift-green {
+    width: clamp(40px, 11vw, 50px);
+  }
+
+  .doghouse-wrap {
+    left: auto;
+    right: 6%;
+    bottom: 9.5vh;
+    width: clamp(74px, 20vw, 96px);
+  }
+
+  .snoopy-walker {
+    width: clamp(72px, 19.5vw, 94px);
+  }
+
+  .snoopy-speech {
+    max-width: min(74vw, 235px);
+    padding: 7px 11px;
+    font-size: 0.74rem;
+  }
+
+  .prop-hint {
+    display: none;
+  }
+
+  .scene-toast {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    padding: 7px 12px;
+    font-size: 0.76rem;
+    border-radius: 16px;
+  }
+
+  .letter-scroll-safe {
+    font-size: clamp(0.72rem, 1.48dvh, 0.86rem);
+    line-height: 1.38;
+    gap: 5px;
+  }
+}
+
+/* Short landscape phones */
+@media (max-height: 500px) {
+  .opening-card {
+    padding: 14px 20px;
+  }
+
+  .main-gift-trigger {
+    width: 74px;
+    margin: 6px auto;
+  }
+
+  .letter-card {
+    max-height: 90dvh;
+    padding: 14px 18px;
+  }
+
+  .wax-seal {
+    width: 30px;
+    height: 30px;
+    font-size: 0.85rem;
+  }
+
+  .scene-toast {
+    padding: 5px 12px;
+    font-size: 0.74rem;
+  }
+}
