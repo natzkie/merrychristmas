@@ -8,6 +8,9 @@
   'use strict';
 
   // -------------------- DOM REFERENCES --------------------
+  const postcard = document.getElementById('postcard');
+  const auroraLayer = document.getElementById('auroraLayer');
+  const santaSleigh = document.getElementById('santaSleigh');
   const starsLayer = document.getElementById('starsLayer');
   const shootingStarsLayer = document.getElementById('shootingStarsLayer');
   const crescentMoon = document.getElementById('crescentMoon');
@@ -44,6 +47,8 @@
   const snowFlurryBtn = document.getElementById('snowFlurryBtn');
   const fireworksBtn = document.getElementById('fireworksBtn');
   const replayBtn = document.getElementById('replayBtn');
+  const cleanViewBtn = document.getElementById('cleanViewBtn');
+  const restoreUiBtn = document.getElementById('restoreUiBtn');
 
   const sceneToast = document.getElementById('sceneToast');
   const toastIcon = document.getElementById('toastIcon');
@@ -62,6 +67,7 @@
   const snoopySpeech = document.getElementById('snoopySpeech');
   const speechIcon = document.getElementById('speechIcon');
   const speechText = document.getElementById('speechText');
+  const snoopyEmote = document.getElementById('snoopyEmote');
   const footprintsLayer = document.getElementById('footprintsLayer');
 
   const interactiveProps = document.querySelectorAll('.interactive-prop');
@@ -77,6 +83,9 @@
   let snoopyHugIndex = 0;
   let starWishIndex = 0;
   let shootingStarIntervalId = null;
+  let santaIntervalId = null;
+  let santaFlyTimerId = null;
+  let poseTimerId = null;
 
   const snowState = {
     flurryUntil: 0,
@@ -210,6 +219,7 @@
       chime: [440, 554.37, 659.25],
       onTrigger(el) {
         triggerTemporaryClass(el, 'is-stoked', 1500);
+        SoundFX.playCrackle();
       }
     },
     window: {
@@ -226,17 +236,19 @@
     },
     moon: {
       icon: '🌙',
-      text: 'Look up! A Christmas shooting star—tap it to catch a wish! 🌠',
+      text: 'Look up! A shooting star and aurora glow—tap the star for a wish! 🌠',
       burst: ['🌙', '⭐', '✨'],
       chime: [783.99, 1046.5, 1318.51],
       onTrigger(el) {
         triggerTemporaryClass(el, 'is-wishing', 1400);
+        triggerTemporaryClass(auroraLayer, 'is-bright', 6000);
         launchShootingStar();
+        launchSantaFlyby();
       }
     }
   };
 
-  // -------------------- SYNTHESIZED MUSIC-BOX CHIMES (WEB AUDIO API) --------------------
+  // -------------------- SYNTHESIZED MUSIC-BOX CHIMES & CRACKLE (WEB AUDIO API) --------------------
   const SoundFX = (() => {
     let ctx = null;
 
@@ -276,7 +288,44 @@
       });
     }
 
-    return { playChime };
+    function playCrackle() {
+      if (bgMusic.muted) return;
+      const audioCtx = getContext();
+      if (!audioCtx) return;
+
+      const duration = 0.9;
+      const sampleRate = audioCtx.sampleRate;
+      const buffer = audioCtx.createBuffer(1, Math.floor(sampleRate * duration), sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < data.length; i++) {
+        // Sparse gentle fireplace crackle pops + soft warm hiss
+        const pop = Math.random() < 0.0035 ? (Math.random() * 2 - 1) * 0.85 : 0;
+        const emberHiss = (Math.random() * 2 - 1) * 0.04;
+        data[i] = pop + emberHiss;
+      }
+
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1100;
+      filter.Q.value = 0.9;
+
+      const gain = audioCtx.createGain();
+      const now = audioCtx.currentTime;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      source.start(now);
+    }
+
+    return { playChime, playCrackle };
   })();
 
   // -------------------- INITIALIZATION --------------------
@@ -365,7 +414,7 @@
     });
   }
 
-  // -------------------- SHOOTING STARS & WISHES --------------------
+  // -------------------- SHOOTING STARS, SANTA FLYBY & WISHES --------------------
   function startShootingStarLoop() {
     if (shootingStarIntervalId) clearInterval(shootingStarIntervalId);
     shootingStarIntervalId = setInterval(() => {
@@ -374,6 +423,31 @@
         launchShootingStar();
       }
     }, 10500);
+
+    if (santaIntervalId) clearInterval(santaIntervalId);
+    setTimeout(() => {
+      if (hasOpenedGift) launchSantaFlyby();
+    }, 3500);
+    santaIntervalId = setInterval(() => {
+      const modalOpen = !openingScreen.hidden || !greetingModal.hidden || !reminderModal.hidden || !finaleModal.hidden;
+      if (!modalOpen) launchSantaFlyby();
+    }, 19000);
+  }
+
+  function launchSantaFlyby() {
+    if (!santaSleigh || !santaSleigh.hidden) return;
+    const durationMs = window.innerWidth < 640 ? 9500 : 12000;
+    santaSleigh.style.setProperty('--santa-dur', `${durationMs}ms`);
+    santaSleigh.hidden = false;
+    santaSleigh.classList.remove('is-flying');
+    void santaSleigh.offsetWidth;
+    santaSleigh.classList.add('is-flying');
+
+    if (santaFlyTimerId) clearTimeout(santaFlyTimerId);
+    santaFlyTimerId = setTimeout(() => {
+      santaSleigh.classList.remove('is-flying');
+      santaSleigh.hidden = true;
+    }, durationMs + 80);
   }
 
   function launchShootingStar() {
@@ -741,8 +815,13 @@
       gift.classList.remove('is-opened', 'is-bouncing');
     });
     houseWindow.classList.add('is-lit');
+    auroraLayer.classList.remove('is-bright');
     snowHeartsLayer.innerHTML = '';
     shootingStarsLayer.innerHTML = '';
+    santaSleigh.classList.remove('is-flying');
+    santaSleigh.hidden = true;
+    setCleanView(false);
+    clearSnoopyPose();
 
     mainGiftTrigger.classList.remove('is-opening');
     hudLeft.classList.add('is-hidden');
@@ -798,6 +877,7 @@
       snoopyState.footprintTimerId = null;
     }
     snoopyWalker.classList.remove('is-walking');
+    clearSnoopyPose();
   }
 
   function startSnoopyWalkTo(targetX, targetY, faceCheckEl, onArrive) {
@@ -1011,6 +1091,7 @@
       }
 
       spawnBurstAtElement(el, displayBurst, 8);
+      applySnoopyPose(propKey);
       showSnoopySpeech(displayIcon, displayText);
       showToast(displayIcon, displayText);
 
@@ -1026,6 +1107,33 @@
     });
   }
 
+  function clearSnoopyPose() {
+    if (poseTimerId) {
+      clearTimeout(poseTimerId);
+      poseTimerId = null;
+    }
+    snoopyWalker.classList.remove('pose-dance', 'pose-cozy');
+  }
+
+  function applySnoopyPose(propKey) {
+    clearSnoopyPose();
+    if (propKey === 'tree' || propKey === 'lights') {
+      snoopyEmote.textContent = '♪';
+      snoopyWalker.classList.add('pose-dance');
+    } else if (propKey === 'firepit' || propKey === 'window') {
+      snoopyEmote.textContent = propKey === 'firepit' ? '☕' : '❤️';
+      snoopyWalker.classList.add('pose-cozy');
+    } else {
+      return;
+    }
+    poseTimerId = setTimeout(clearSnoopyPose, 3200);
+  }
+
+  function setCleanView(enabled) {
+    postcard.classList.toggle('is-clean-view', enabled);
+    restoreUiBtn.hidden = !enabled;
+  }
+
   function triggerGrandFinale() {
     finaleUnlocked = true;
     fireworksBtn.hidden = false;
@@ -1033,7 +1141,9 @@
     setTimeout(() => {
       SoundFX.playChime([523.25, 659.25, 783.99, 1046.5, 1318.51], 0.06, 80);
       if (fireworksController) fireworksController.startShow(6500);
+      triggerTemporaryClass(auroraLayer, 'is-bright', 7000);
       triggerTemporaryClass(document.getElementById('stringLights'), 'is-sparkling', 4000);
+      launchSantaFlyby();
       spawnBurstAtElement(discoveryPill, ['🎆', '🎄', '❤️', '✨', '⭐'], 14);
       showToast('🎆', '100% Discovered! Look at the Christmas fireworks!');
 
@@ -1127,6 +1237,16 @@
       showToast('🎆', 'Merry Christmas! Look at the fireworks in the night sky!');
     });
     replayBtn.addEventListener('click', replayExperience);
+    cleanViewBtn.addEventListener('click', () => setCleanView(true));
+    restoreUiBtn.addEventListener('click', () => setCleanView(false));
+
+    santaSleigh.addEventListener('click', (event) => {
+      event.stopPropagation();
+      SoundFX.playChime([783.99, 987.77, 1174.66, 1567.98], 0.055, 60);
+      spawnBurstAtPoint(event.clientX, event.clientY, ['🎅', '🦌', '✨', '⭐', '🎁'], 12);
+      showSnoopySpeech('🎅', 'Ho ho ho! Santa’s sleigh just flew across the moon!');
+      showToast('🎅', 'Ho ho ho! Santa’s sleigh just flew across the moon! 🦌✨');
+    });
 
     snowGround.addEventListener('click', handleSnowTap);
 

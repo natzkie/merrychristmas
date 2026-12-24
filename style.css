@@ -73,7 +73,88 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 5;
+}
+
+.aurora-layer {
+  position: absolute;
+  inset: 0 0 48% 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.42;
+  z-index: 1;
+  transition: opacity 0.9s ease, filter 0.9s ease;
+}
+
+.aurora-layer.is-bright {
+  opacity: 0.85;
+  filter: saturate(1.28);
+}
+
+.aurora-band {
+  position: absolute;
+  left: -18%;
+  width: 136%;
+  height: 58%;
+  border-radius: 50%;
+  filter: blur(34px);
+}
+
+.aurora-1 {
+  top: -12%;
+  background: linear-gradient(
+    90deg,
+    transparent 6%,
+    rgba(110, 231, 183, 0.34) 28%,
+    rgba(112, 214, 255, 0.32) 55%,
+    rgba(244, 184, 193, 0.28) 78%,
+    transparent 94%
+  );
+  animation: auroraWave 15s ease-in-out infinite alternate;
+}
+
+.aurora-2 {
+  top: 4%;
+  background: linear-gradient(
+    90deg,
+    transparent 12%,
+    rgba(112, 214, 255, 0.25) 36%,
+    rgba(167, 243, 208, 0.28) 64%,
+    transparent 90%
+  );
+  animation: auroraWave 19s ease-in-out infinite alternate-reverse;
+}
+
+.santa-sleigh {
+  position: absolute;
+  top: clamp(4.2rem, 11vh, 6.4rem);
+  left: -240px;
+  width: clamp(118px, 14vw, 188px);
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 8;
+  filter: drop-shadow(0 0 8px rgba(255, 245, 204, 0.28));
+}
+
+.santa-sleigh[hidden] {
+  display: none;
+}
+
+.santa-sleigh.is-flying {
+  animation: santaFly var(--santa-dur, 11s) linear forwards;
+}
+
+.santa-sleigh svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.rudolph-nose {
+  filter: drop-shadow(0 0 5px #ff4d5a);
+  animation: bulbTwinkle 1.1s ease-in-out infinite;
 }
 
 .crescent-moon {
@@ -87,6 +168,7 @@ body {
   padding: 0;
   cursor: pointer;
   pointer-events: auto;
+  z-index: 7;
   border-radius: 50%;
   box-shadow: inset -14px -8px 0 0 #fff5cc;
   transform: rotate(-18deg);
@@ -118,6 +200,7 @@ body {
   inset: 0 0 42% 0;
   pointer-events: none;
   overflow: hidden;
+  z-index: 8;
 }
 
 .shooting-star {
@@ -174,6 +257,7 @@ body {
   background: rgba(255, 250, 243, 0.14);
   border-radius: 999px;
   filter: blur(1px);
+  z-index: 1;
 }
 
 .cloud::before,
@@ -247,6 +331,7 @@ body {
 .stars-layer {
   position: absolute;
   inset: 0 0 42% 0;
+  z-index: 1;
 }
 
 .floating-star {
@@ -995,7 +1080,31 @@ body {
   line-height: 1.25;
 }
 
-/* --- Firepit & Hot Cocoa --- */
+.snoopy-emote {
+  position: absolute;
+  right: 4%;
+  top: -12px;
+  font-size: 1.05rem;
+  color: var(--warm-gold);
+  text-shadow: 0 2px 8px rgba(10, 22, 42, 0.45);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.snoopy-walker.pose-dance .snoopy-characters {
+  animation: snoopyDance 0.48s ease-in-out infinite;
+}
+
+.snoopy-walker.pose-cozy .snoopy-characters {
+  animation: snoopyCozySway 1.5s ease-in-out infinite;
+}
+
+.snoopy-walker.pose-dance .snoopy-emote,
+.snoopy-walker.pose-cozy .snoopy-emote {
+  animation: emoteFloat 1.5s ease-in-out infinite;
+}
+
+/* --- Firepit, Embers & Cocoa Steam --- */
 .firepit-wrap {
   right: clamp(4%, 6vw, 9%);
   bottom: 12vh;
@@ -1017,6 +1126,23 @@ body {
 .firepit-wrap.is-stoked .flames {
   transform: scale(1.16);
   filter: drop-shadow(0 0 14px rgba(255, 183, 3, 0.9));
+}
+
+.ember {
+  animation: emberRise 2.4s ease-out infinite;
+}
+
+.ember.e2 { animation-delay: 0.6s; }
+.ember.e3 { animation-delay: 1.2s; }
+.ember.e4 { animation-delay: 1.8s; }
+
+.cocoa-steam {
+  opacity: 0.62;
+  animation: steamRise 2.8s ease-in-out infinite;
+}
+
+.cocoa-steam.s2 {
+  animation-delay: 1.1s;
 }
 
 /* ==================== 7. TOP HUD & MUSIC CONTROLS ==================== */
@@ -1113,6 +1239,43 @@ body {
   width: clamp(46px, 6vw, 72px);
   accent-color: var(--warm-gold);
   cursor: pointer;
+}
+
+.restore-ui-btn {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--cream-white);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 8px 20px rgba(8, 20, 38, 0.35);
+  z-index: 35;
+}
+
+.restore-ui-btn[hidden] {
+  display: none;
+}
+
+/* Clean Postcard View (hides HUD + bottom toast for pure scene admiring) */
+.postcard.is-clean-view .hud-left,
+.postcard.is-clean-view .music-pill,
+.postcard.is-clean-view .scene-toast {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px);
+}
+
+.postcard.is-clean-view .scene-toast {
+  transform: translate(-50%, 10px);
 }
 
 /* ==================== 8. DISCOVERY TOAST ==================== */
@@ -1612,6 +1775,60 @@ body {
     opacity: 0;
     transform: translate(-50%, -62%) scale(0.85);
   }
+}
+
+@keyframes auroraWave {
+  0% { transform: translateX(-6%) translateY(0) scaleY(0.95); }
+  50% { transform: translateX(4%) translateY(10px) scaleY(1.12); }
+  100% { transform: translateX(8%) translateY(-4px) scaleY(1); }
+}
+
+@keyframes santaFly {
+  0% {
+    transform: translate3d(0, 18px, 0) rotate(-3deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate3d(calc(55vw + 120px), -22px, 0) rotate(1deg);
+    opacity: 0.96;
+  }
+  92% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(calc(115vw + 260px), 12px, 0) rotate(4deg);
+    opacity: 0;
+  }
+}
+
+@keyframes emberRise {
+  0% { opacity: 0; transform: translateY(14px) scale(0.8); }
+  25% { opacity: 0.95; }
+  100% { opacity: 0; transform: translateY(-28px) translateX(6px) scale(0.4); }
+}
+
+@keyframes steamRise {
+  0%, 100% { opacity: 0.28; transform: translateY(2px) scaleY(0.94); }
+  50% { opacity: 0.72; transform: translateY(-4px) scaleY(1.06); }
+}
+
+@keyframes snoopyDance {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-8px) rotate(4deg); }
+}
+
+@keyframes snoopyCozySway {
+  0%, 100% { transform: rotate(-2deg) scale(1); }
+  50% { transform: rotate(2deg) scale(1.02); }
+}
+
+@keyframes emoteFloat {
+  0% { opacity: 0; transform: translateY(4px) scale(0.8); }
+  35% { opacity: 1; transform: translateY(-5px) scale(1.05); }
+  100% { opacity: 0; transform: translateY(-16px) scale(0.95); }
 }
 
 /* ==================== RESPONSIVE BREAKPOINTS (MOBILE & TABLET) ==================== */
