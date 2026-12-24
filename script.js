@@ -361,107 +361,121 @@
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const colors = ['#ffffff', '#dbeafe', '#fff4d2', '#e0f2fe', '#ffe4d6'];
+    const staticCanvas = document.createElement('canvas');
+    const staticCtx = staticCanvas.getContext('2d');
     let width = 0;
     let height = 0;
-    let stars = [];
+    let isMobile = false;
+    let twinkleStars = [];
+    let lastDraw = 0;
 
     function buildStars() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
       height = window.innerHeight;
-      starfieldCanvas.width = width * dpr;
-      starfieldCanvas.height = height * dpr;
+      isMobile = width < 640;
+      const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+
+      starfieldCanvas.width = Math.floor(width * dpr);
+      starfieldCanvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const skyHeight = height * 0.72;
-      const baseCount = width < 640 ? 185 : 310;
-      stars = [];
+      staticCanvas.width = starfieldCanvas.width;
+      staticCanvas.height = starfieldCanvas.height;
+      staticCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      staticCtx.clearRect(0, 0, width, height);
 
-      // Regular pinpoint + varied color-temperature sky stars
-      for (let i = 0; i < baseCount; i++) {
-        const isHero = i < 16;
-        stars.push({
+      // Pre-render diagonal Milky Way glow onto cached sky once
+      staticCtx.save();
+      staticCtx.translate(width * 0.5, height * 0.26);
+      staticCtx.rotate(-0.34);
+      const grad = staticCtx.createRadialGradient(0, 0, width * 0.05, 0, 0, width * 0.72);
+      grad.addColorStop(0, 'rgba(130, 175, 235, 0.14)');
+      grad.addColorStop(0.45, 'rgba(95, 140, 205, 0.06)');
+      grad.addColorStop(1, 'rgba(10, 22, 48, 0)');
+      staticCtx.scale(1.6, 0.38);
+      staticCtx.fillStyle = grad;
+      staticCtx.beginPath();
+      staticCtx.arc(0, 0, width * 0.72, 0, Math.PI * 2);
+      staticCtx.fill();
+      staticCtx.restore();
+
+      const skyHeight = height * 0.72;
+      const staticCount = isMobile ? 150 : 270;
+      const bandCount = isMobile ? 65 : 130;
+      twinkleStars = [];
+
+      // Paint static field + Milky Way micro-stars once onto offscreen canvas
+      for (let i = 0; i < staticCount + bandCount; i++) {
+        const isBand = i >= staticCount;
+        let sx;
+        let sy;
+        if (isBand) {
+          const t = Math.random();
+          sx = t * width;
+          sy = Math.max(4, Math.min(skyHeight, height * (0.44 - t * 0.34) + (Math.random() - 0.5) * height * 0.16));
+        } else {
+          sx = Math.random() * width;
+          sy = Math.pow(Math.random(), 0.85) * skyHeight;
+        }
+        const sr = isBand ? Math.random() * 0.75 + 0.25 : Math.random() * 1.1 + 0.35;
+        staticCtx.globalAlpha = isBand ? Math.random() * 0.4 + 0.15 : Math.random() * 0.5 + 0.25;
+        staticCtx.fillStyle = colors[i % colors.length];
+        staticCtx.beginPath();
+        staticCtx.arc(sx, sy, sr, 0, Math.PI * 2);
+        staticCtx.fill();
+      }
+      staticCtx.globalAlpha = 1;
+
+      // Only animate a curated set of bright hero + twinkling accent stars
+      const animCount = isMobile ? 34 : 52;
+      for (let i = 0; i < animCount; i++) {
+        const isHero = i < (isMobile ? 10 : 16);
+        twinkleStars.push({
           x: Math.random() * width,
           y: Math.pow(Math.random(), 0.85) * skyHeight,
-          r: isHero ? Math.random() * 1.1 + 1.5 : Math.random() * 1.15 + 0.35,
-          alphaBase: isHero ? 0.85 : Math.random() * 0.55 + 0.25,
-          twinkleAmp: isHero ? 0.25 : Math.random() * 0.32 + 0.08,
-          speed: Math.random() * 0.0022 + 0.0007,
+          r: isHero ? Math.random() * 1.0 + 1.4 : Math.random() * 1.1 + 0.65,
+          alphaBase: isHero ? 0.84 : 0.6,
+          twinkleAmp: isHero ? 0.24 : 0.34,
+          speed: Math.random() * 0.0022 + 0.0008,
           phase: Math.random() * Math.PI * 2,
           color: colors[i % colors.length],
           hero: isHero
         });
       }
-
-      // Micro-stars clustered along a diagonal Milky Way arc
-      const bandCount = width < 640 ? 75 : 140;
-      for (let i = 0; i < bandCount; i++) {
-        const t = Math.random();
-        const bandX = t * width;
-        const bandCenterY = height * (0.44 - t * 0.34);
-        const spread = (Math.random() - 0.5) * height * 0.16;
-        stars.push({
-          x: bandX,
-          y: Math.max(4, Math.min(skyHeight, bandCenterY + spread)),
-          r: Math.random() * 0.75 + 0.25,
-          alphaBase: Math.random() * 0.42 + 0.16,
-          twinkleAmp: 0.15,
-          speed: Math.random() * 0.0018 + 0.0006,
-          phase: Math.random() * Math.PI * 2,
-          color: i % 3 === 0 ? '#dbeafe' : '#ffffff',
-          hero: false
-        });
-      }
-    }
-
-    function drawMilkyWayGlow() {
-      ctx.save();
-      ctx.translate(width * 0.5, height * 0.26);
-      ctx.rotate(-0.34);
-      const grad = ctx.createRadialGradient(0, 0, width * 0.05, 0, 0, width * 0.72);
-      grad.addColorStop(0, 'rgba(130, 175, 235, 0.13)');
-      grad.addColorStop(0.45, 'rgba(95, 140, 205, 0.06)');
-      grad.addColorStop(1, 'rgba(10, 22, 48, 0)');
-      ctx.scale(1.6, 0.38);
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(0, 0, width * 0.72, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
     }
 
     function drawFrame(now) {
-      ctx.clearRect(0, 0, width, height);
-      drawMilkyWayGlow();
+      if (!document.hidden && (prefersReduced || now - lastDraw >= (isMobile ? 48 : 28))) {
+        lastDraw = now;
+        ctx.clearRect(0, 0, width, height);
+        ctx.drawImage(staticCanvas, 0, 0, width, height);
 
-      for (let i = 0; i < stars.length; i++) {
-        const s = stars[i];
-        const twinkle = prefersReduced
-          ? 0
-          : Math.sin(now * s.speed + s.phase) * s.twinkleAmp;
-        const alpha = Math.max(0.08, Math.min(1, s.alphaBase + twinkle));
+        for (let i = 0; i < twinkleStars.length; i++) {
+          const s = twinkleStars[i];
+          const twinkle = prefersReduced ? 0 : Math.sin(now * s.speed + s.phase) * s.twinkleAmp;
+          const alpha = Math.max(0.1, Math.min(1, s.alphaBase + twinkle));
 
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = s.color;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Delicate 4-point diffraction spikes on bright hero stars
-        if (s.hero) {
-          const spikeLen = s.r * (3.8 + twinkle * 2.2);
-          ctx.strokeStyle = s.color;
-          ctx.lineWidth = 0.7;
-          ctx.globalAlpha = alpha * 0.55;
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = s.color;
           ctx.beginPath();
-          ctx.moveTo(s.x - spikeLen, s.y);
-          ctx.lineTo(s.x + spikeLen, s.y);
-          ctx.moveTo(s.x, s.y - spikeLen);
-          ctx.lineTo(s.x, s.y + spikeLen);
-          ctx.stroke();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (s.hero) {
+            const spikeLen = s.r * (3.6 + twinkle * 2.0);
+            ctx.strokeStyle = s.color;
+            ctx.lineWidth = 0.7;
+            ctx.globalAlpha = alpha * 0.55;
+            ctx.beginPath();
+            ctx.moveTo(s.x - spikeLen, s.y);
+            ctx.lineTo(s.x + spikeLen, s.y);
+            ctx.moveTo(s.x, s.y - spikeLen);
+            ctx.lineTo(s.x, s.y + spikeLen);
+            ctx.stroke();
+          }
         }
+        ctx.globalAlpha = 1;
       }
-      ctx.globalAlpha = 1;
 
       if (!prefersReduced) {
         requestAnimationFrame(drawFrame);
@@ -479,32 +493,36 @@
     if (!ctx) return;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let width = 0;
-    let height = 0;
+    let bufW = 0;
+    let bufH = 0;
+    let isMobile = false;
     let boostFactor = 0;
+    let lastDraw = 0;
 
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      auroraCanvas.width = width * dpr;
-      auroraCanvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      isMobile = vw < 640;
+      // Low-res canvas buffer upscaled smoothly by GPU eliminates blur & gradient cost
+      const scale = isMobile ? 0.22 : 0.36;
+      bufW = Math.max(64, Math.floor(vw * scale));
+      bufH = Math.max(120, Math.floor(vh * scale));
+      auroraCanvas.width = bufW;
+      auroraCanvas.height = bufH;
     }
 
     function drawCurtain(timeSec, cfg) {
-      const step = width < 640 ? 4 : 6;
+      const step = isMobile ? 3 : 4;
       const colW = step * 2.2;
-      const baseY = height * cfg.baseYRatio;
-      const curtainHeight = height * cfg.heightRatio;
+      const baseY = bufH * cfg.baseYRatio;
+      const curtainHeight = bufH * cfg.heightRatio;
 
-      for (let x = -colW; x <= width + colW; x += step) {
-        const nx = x / Math.max(1, width);
+      for (let x = -colW; x <= bufW + colW; x += step) {
+        const nx = x / Math.max(1, bufW);
         const wave =
-          Math.sin(nx * cfg.freq1 + timeSec * cfg.speed1 + cfg.phase) * cfg.amp1 +
-          Math.cos(nx * cfg.freq2 - timeSec * cfg.speed2) * cfg.amp2;
+          Math.sin(nx * cfg.freq1 + timeSec * cfg.speed1 + cfg.phase) * (bufH * cfg.ampRatio1) +
+          Math.cos(nx * cfg.freq2 - timeSec * cfg.speed2) * (bufH * cfg.ampRatio2);
 
-        // Vertical ray shimmer varies across horizontal position and time
         const rayShimmer =
           0.5 +
           0.5 *
@@ -514,9 +532,9 @@
         const edgeFade = Math.max(0, Math.sin(Math.max(0, Math.min(1, nx)) * Math.PI));
         const colAlpha = Math.max(
           0,
-          (cfg.alpha * 0.52 + boostFactor * 0.09) * (0.35 + rayShimmer * 0.65) * edgeFade
+          (cfg.alpha * 0.56 + boostFactor * 0.11) * (0.35 + rayShimmer * 0.65) * edgeFade
         );
-        if (colAlpha < 0.008) continue;
+        if (colAlpha < 0.01) continue;
 
         const bottomY = baseY + wave;
         const rayH = curtainHeight * (0.72 + rayShimmer * 0.45);
@@ -526,7 +544,7 @@
         grad.addColorStop(0, 'rgba(64, 244, 168, 0)');
         grad.addColorStop(0.14, `rgba(74, 247, 176, ${(colAlpha * 0.95).toFixed(3)})`);
         grad.addColorStop(0.45, `rgba(56, 208, 224, ${(colAlpha * 0.62).toFixed(3)})`);
-        grad.addColorStop(0.78, `rgba(196, 128, 232, ${(colAlpha * 0.32).toFixed(3)})`);
+        grad.addColorStop(0.78, `rgba(196, 128, 232, ${(colAlpha * 0.34).toFixed(3)})`);
         grad.addColorStop(1, 'rgba(244, 164, 204, 0)');
 
         ctx.fillStyle = grad;
@@ -535,41 +553,40 @@
     }
 
     function tick(now) {
-      const targetBoost = now < auroraBoostUntil ? 1 : 0;
-      boostFactor += (targetBoost - boostFactor) * 0.04;
+      if (!document.hidden && (prefersReduced || now - lastDraw >= (isMobile ? 42 : 28))) {
+        lastDraw = now;
+        const targetBoost = now < auroraBoostUntil ? 1 : 0;
+        boostFactor += (targetBoost - boostFactor) * 0.06;
 
-      const timeSec = prefersReduced ? 1.5 : now * 0.00055 * (1 + boostFactor * 0.55);
-      ctx.clearRect(0, 0, width, height);
-      ctx.save();
-      ctx.filter = 'blur(3px)';
+        const timeSec = prefersReduced ? 1.5 : now * 0.00055 * (1 + boostFactor * 0.55);
+        ctx.clearRect(0, 0, bufW, bufH);
 
-      drawCurtain(timeSec, {
-        baseYRatio: 0.31,
-        heightRatio: 0.25,
-        freq1: 4.5,
-        freq2: 8.2,
-        speed1: 0.85,
-        speed2: 0.55,
-        amp1: 22,
-        amp2: 11,
-        phase: 0.4,
-        alpha: 0.22
-      });
+        drawCurtain(timeSec, {
+          baseYRatio: 0.31,
+          heightRatio: 0.25,
+          freq1: 4.5,
+          freq2: 8.2,
+          speed1: 0.85,
+          speed2: 0.55,
+          ampRatio1: 0.025,
+          ampRatio2: 0.013,
+          phase: 0.4,
+          alpha: 0.24
+        });
 
-      drawCurtain(timeSec, {
-        baseYRatio: 0.24,
-        heightRatio: 0.2,
-        freq1: 5.6,
-        freq2: 9.8,
-        speed1: -0.65,
-        speed2: 0.72,
-        amp1: 16,
-        amp2: 9,
-        phase: 2.3,
-        alpha: 0.16
-      });
-
-      ctx.restore();
+        drawCurtain(timeSec, {
+          baseYRatio: 0.24,
+          heightRatio: 0.2,
+          freq1: 5.6,
+          freq2: 9.8,
+          speed1: -0.65,
+          speed2: 0.72,
+          ampRatio1: 0.019,
+          ampRatio2: 0.011,
+          phase: 2.3,
+          alpha: 0.17
+        });
+      }
 
       if (!prefersReduced) {
         requestAnimationFrame(tick);
@@ -737,14 +754,15 @@
     let flakes = [];
 
     function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
       height = window.innerHeight;
-      snowCanvas.width = width * dpr;
-      snowCanvas.height = height * dpr;
+      const isMobile = width < 640;
+      const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+      snowCanvas.width = Math.floor(width * dpr);
+      snowCanvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const targetCount = width < 640 ? 60 : 105;
+      const targetCount = isMobile ? 52 : 98;
       flakes = Array.from({ length: targetCount }, (_, i) => createFlake(true, i >= targetCount * 0.72));
     }
 
@@ -762,32 +780,34 @@
     }
 
     function draw() {
-      ctx.clearRect(0, 0, width, height);
-      const inFlurry = performance.now() < snowState.flurryUntil;
-      const speedMult = inFlurry ? 2.4 : 1;
+      if (!document.hidden) {
+        ctx.clearRect(0, 0, width, height);
+        const inFlurry = performance.now() < snowState.flurryUntil;
+        const speedMult = inFlurry ? 2.4 : 1;
 
-      for (let i = 0; i < flakes.length; i++) {
-        const f = flakes[i];
-        if (f.bonus && !inFlurry) continue;
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          if (f.bonus && !inFlurry) continue;
 
-        if (!prefersReduced) {
-          f.y += f.speedY * speedMult;
-          f.swayOffset += f.swaySpeed * speedMult;
-          f.x += Math.sin(f.swayOffset) * (inFlurry ? 1.05 : 0.42);
+          if (!prefersReduced) {
+            f.y += f.speedY * speedMult;
+            f.swayOffset += f.swaySpeed * speedMult;
+            f.x += Math.sin(f.swayOffset) * (inFlurry ? 1.05 : 0.42);
 
-          if (f.y > height + 10) {
-            flakes[i] = createFlake(false, f.bonus);
-          } else if (f.x > width + 10) {
-            f.x = -10;
-          } else if (f.x < -10) {
-            f.x = width + 10;
+            if (f.y > height + 10) {
+              flakes[i] = createFlake(false, f.bonus);
+            } else if (f.x > width + 10) {
+              f.x = -10;
+            } else if (f.x < -10) {
+              f.x = width + 10;
+            }
           }
-        }
 
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 250, 243, ${f.alpha})`;
-        ctx.fill();
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 250, 243, ${f.alpha})`;
+          ctx.fill();
+        }
       }
 
       if (!prefersReduced) {

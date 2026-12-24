@@ -1626,8 +1626,8 @@ body {
 }
 
 @keyframes bulbTwinkle {
-  0%, 100% { opacity: 0.68; filter: brightness(0.92); }
-  50% { opacity: 1; filter: brightness(1.35) drop-shadow(0 0 6px currentColor); }
+  0%, 100% { opacity: 0.62; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.08); }
 }
 
 @keyframes treeGlow {
@@ -1887,6 +1887,39 @@ body {
 }
 
 @media (max-width: 640px) {
+  /* Mobile GPU optimizations: avoid expensive backdrop blurs & full-screen blend readbacks */
+  .hud-left,
+  .music-pill,
+  .restore-ui-btn,
+  .scene-toast {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(10, 24, 48, 0.86);
+  }
+
+  .opening-overlay,
+  .modal-overlay {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(7, 16, 34, 0.78);
+  }
+
+  .aurora-layer {
+    display: none;
+  }
+
+  #auroraCanvas {
+    mix-blend-mode: normal;
+  }
+
+  .cloud {
+    filter: none;
+  }
+
+  .floating-star {
+    box-shadow: none;
+  }
+
   .hud-bar {
     gap: 6px;
   }
